@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { calculateMolarMass, formatFormula } from "./chemistry/formula";
-import type { MolarMassResult } from "./chemistry/formula";
 
 type Page = "home" | "molar" | "solution" | "reaction" | "physical" | "database" | "notebook";
 
