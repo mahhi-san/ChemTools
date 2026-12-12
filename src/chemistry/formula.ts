@@ -77,7 +77,7 @@ function parseGroup(input: string, start: number, close?: ")" | "]"): { composit
 }
 
 export function parseChemicalFormula(rawFormula: string): Record<string, number> {
-  const formula = rawFormula.replace(/\\s+/g, "").replace(/[•.]/g, "·");
+  const formula = rawFormula.replace(/\s+/g, "").replace(/[•.]/g, "·");
   if (!formula) throw new Error("化学式を入力してください。");
 
   const total: Composition = {};
@@ -85,7 +85,7 @@ export function parseChemicalFormula(rawFormula: string): Record<string, number>
   if (parts.some((part) => part.length === 0)) throw new Error("水和物の区切り位置を確認してください。");
 
   for (const part of parts) {
-    const coefficientMatch = part.match(/^(\\d+)/);
+    const coefficientMatch = part.match(/^(\d+)/);
     const coefficient = coefficientMatch ? Number(coefficientMatch[1]) : 1;
     const body = coefficientMatch ? part.slice(coefficientMatch[0].length) : part;
     if (!body || !Number.isSafeInteger(coefficient) || coefficient < 1) {
