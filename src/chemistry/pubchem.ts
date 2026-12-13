@@ -119,3 +119,13 @@ export async function searchPubChemBySmiles(smiles: string, signal?: AbortSignal
 
   return { ...property, Synonyms: synonyms };
 }
+
+export async function searchPubChemByName(name: string, signal?: AbortSignal): Promise<PubChemCompound[]> {
+  const normalized = name.trim();
+  if (!normalized) throw new Error("化合物名を入力してください。");
+  if (normalized.length > 200) throw new Error("検索語が長すぎます。");
+  const url = \`\${BASE_URL}/name/\${encodeURIComponent(normalized)}/property/\${PROPERTY_FIELDS}/JSON\`;
+  const data = await readJson<PropertyResponse>(url, signal);
+  const records = data.PropertyTable?.Properties ?? [];
+  return records.filter((record) => Boolean(record.CID)).slice(0, 25).map((record) => ({ ...record, CID: Number(record.CID), Synonyms: [] }));
+}

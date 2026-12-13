@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useState } from "react";
 import type { KetcherEditorApi } from "../components/ChemStructureEditor";
 import { searchPubChemBySmiles, type PubChemCompound } from "../chemistry/pubchem";
+import { saveCompounds } from "../chemistry/localDatabase";
 
 const ChemStructureEditor = lazy(() => import("../components/ChemStructureEditor"));
 
@@ -24,6 +25,7 @@ export default function StructureLookupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [editorReady, setEditorReady] = useState(false);
+  const [savedMessage, setSavedMessage] = useState("");
 
   const onEditorReady = useCallback((instance: KetcherEditorApi) => {
     setEditor(instance);
@@ -79,6 +81,16 @@ export default function StructureLookupPage() {
       setError(cause instanceof Error ? cause.message : "入力例を読み込めませんでした。");
     }
   }, [editor]);
+
+  const registerCompound = useCallback(async () => {
+    if (!compound) return;
+    try {
+      await saveCompounds([compound], "PubChem structure search");
+      setSavedMessage("ローカルDBへ登録しました。");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "ローカルDBへの登録に失敗しました。");
+    }
+  }, [compound]);
 
   const properties = compound
     ? [
@@ -176,6 +188,8 @@ export default function StructureLookupPage() {
                 <label>PUBCHEM COMPOUND</label>
                 <h2>{compound.IUPACName ?? compound.MolecularFormula ?? ("CID " + compound.CID)}</h2>
                 <p className="editor-status">PubChem CID: {compound.CID}</p>
+                <button className="primary-button" onClick={registerCompound}>ChemToolsのDBへ登録</button>
+                {savedMessage && <p className="editor-status">{savedMessage}</p>}
                 <a
                   href={"https://pubchem.ncbi.nlm.nih.gov/compound/" + compound.CID}
                   target="_blank"
