@@ -216,3 +216,161 @@ body{color:#1b3029;background:#edf2ee}
   background:#fff!important;
 }
 .structure-editor-shell .Ketcher-root [role="dialog"] button{color:#1c3528!important}
+
+
+/* ===== ChemTools site-wide theme: slate + blue ===== */
+:root{
+  color:#1b2a41;
+  background:#eef2f8;
+  --ink:#1b2a41;
+  --muted:#53657d;
+  --line:#d5deeb;
+  --teal:#2868b2;
+  --deep:#14263f;
+}
+body{color:#1b2a41;background:#eef2f8}
+.layout{background:#eef2f8}
+.sidebar{background:#14263f;color:#e6eef9;border-right:1px solid #223957}
+.brand-icon{background:#e4efff;color:#245fa3}
+.brand-icon span{color:#e09b44}
+.brand small{color:#a9bed9}
+.side-search{background:#203a5d;border-color:#355477}
+.side-search span{color:#c3d6ef}
+.side-search input{color:#fff}
+.side-search input::placeholder{color:#b7c9df}
+.nav-group p{color:#9bb1cc}
+.nav-link{color:#d0dced}
+.nav-link>span{color:#a9c4e4}
+.nav-link:hover{background:#23456f;color:#fff}
+.nav-link.selected{background:#275b91;color:#fff;box-shadow:inset 3px 0 #83b9f5}
+.local-status{background:#1c3657;border-color:#355477}
+.local-status b{color:#f1f6ff}
+.local-status small,.side-bottom>a{color:#b7cae1}
+.version{color:#91a9c7}
+.main{background:#eef2f8}
+.topbar{background:#fff;border-bottom-color:#d5deeb;color:#64748b}
+.topbar span{color:#9aaac0}
+.topbar b{color:#234d7e}
+.topbar small{color:#5a7392}
+.topbar small i{background:#4d9b79}
+.content{background:transparent}
+.hero{background:linear-gradient(120deg,#e4eefb 0%,#dce8f8 100%);border-color:#c5d6ed;box-shadow:0 3px 12px rgba(30,62,102,.045)}
+.hero label,.page-heading label,.panel>label{color:#476b99}
+.hero h1,.page-heading h1{color:#1d3555}
+.hero h1 em{color:#2868b2}
+.hero p,.page-heading p{color:#536a87}
+.molecule-art,.molecule-art:before{border-color:#91b2d8}
+.molecule-art b{background:#2868b2;color:#fff}
+.molecule-art span,.molecule-art i{color:#285f9c}
+.stats{gap:14px}
+.stat,.panel{background:#fff;border-color:#d5deeb;box-shadow:0 3px 12px rgba(28,55,90,.045)}
+.stat small,.stat span{color:#5e7088}
+.stat strong{color:#245f9e}
+.section-title h2,.panel h2,.calculator h2,.guide h2{color:#243f63}
+.tool-card{background:#fff;border-color:#d5deeb;color:#1b2a41}
+.tool-card:hover{border-color:#9db9dc;box-shadow:0 6px 18px rgba(30,75,130,.11)}
+.tool-icon{background:#e4efff;color:#2868b2}
+.tool-card:nth-child(2) .tool-icon{background:#e9eefb;color:#596cb0}
+.tool-card:nth-child(3) .tool-icon{background:#f8ecdc;color:#a36c27}
+.tool-card:nth-child(4) .tool-icon{background:#e5f3ed;color:#277b5b}
+.tool-card b{color:#29486e}
+.tool-card small{color:#60758e}
+.tool-card>i{color:#477fb8}
+.section-title h2{color:#213e63}
+.quick-result{background:#e8f0fb}
+.quick-result span{color:#355e8f}
+.quick-result b{color:#205b9c}
+.roadmap li{border-bottom-color:#e5ebf3;color:#4e627d}
+.roadmap li small{color:#71839a}
+.roadmap .done{color:#287455}
+.note{background:#f0f4fa;color:#566c88}
+.page-heading p{color:#536983}
+.calculator-grid{color:#1d2d44}
+.calculator h2,.guide h2{color:#264a75}
+.large-input{border-color:#becde0;background:#fbfdff;color:#1d3552}
+.large-input::placeholder{color:#8292a8}
+.large-input:focus{border-color:#3679bf;box-shadow:0 0 0 3px rgba(54,121,191,.15)}
+.form-grid label,.subcalc>label,.input-with-unit span{color:#506783}
+.input-with-unit{border-color:#c3d1e2;background:#fff}
+.input-with-unit input{color:#1d3552}
+.answer,.balanced-equation{background:#e7f1fb;border-color:#c1d7ed}
+.answer small,.balanced-equation small{color:#4a709d}
+.answer strong,.balanced-equation strong{color:#205f9f}
+.answer p{color:#536e8c}
+.answer strong span{color:#58789c}
+.subcalc{background:#f3f6fb;border-color:#dce5f0}
+.table-row{border-bottom-color:#e6ecf4;color:#526780}
+.table-row b{color:#315f90}
+.table-row small,.table-head{color:#6d7f96}
+.guide{background:#fff;border-color:#d5deeb}
+.guide p,.guide h3{color:#5e7189}
+.guide button{background:#f8faff;border-color:#dce5f0;color:#345f91}
+.guide button:hover{background:#eaf2fc}
+.muted,.panel>p,.editor-status,.formula-note,.footer{color:#596e87}
+.primary-button{background:#2868b2;border-color:#2868b2;color:#fff}
+.primary-button:hover{background:#1e5594;border-color:#1e5594}
+.secondary-button{background:#fff;border-color:#c2d0e1;color:#315f91}
+.secondary-button:hover{background:#eaf2fc;border-color:#98b6da}
+.text-button{color:#2868b2}
+.text-button:hover{color:#174c83}
+.mode-switch{background:#edf2f8;border-color:#d3deec}
+.mode-switch button{color:#586e88}
+.mode-switch button.active{background:#fff;color:#245f9f;border:1px solid #cad9eb;box-shadow:0 1px 5px rgba(24,65,115,.1)}
+.structure-source{background:#f4f8fd;border-color:#d7e2f0}
+.structure-source small{color:#5e7898}
+.structure-source code{color:#2b5f94}
+.structure-source p{color:#5c718b}
+.error,.editor-error{background:#fff4f2;border-color:#eac9c3;color:#a4473b}
+.warning-text{color:#a4473b!important}
+.planned-row{border-bottom-color:#e1e8f1}
+.planned-row span{color:#7997b8}
+.planned-row b{color:#3c587a}
+.planned-row small{color:#687d96}
+.database-page .panel,.database-page .stat{background:#fff}
+.database-result-list,.database-record-list{border-top-color:#dce5f0}
+.database-result-row{border-bottom-color:#e1e8f1}
+.database-result-main>b{color:#315c8d}
+.database-result-main>small{color:#61758e}
+.database-count{color:#4b6e98}
+.file-picker{background:#2868b2;border-color:#2868b2}
+.structure-page .panel,.structure-editor-panel{background:#fff;border-color:#d5deeb}
+.structure-editor-shell{border-color:#c5d3e4;background:#fff;box-shadow:0 3px 12px rgba(30,62,102,.07)}
+.structure-examples button{background:#f2f6fc;border-color:#d5e0ee;color:#315f91}
+.structure-examples button:hover{background:#e6effb}
+.property-cell{border-color:#dfe7f1;background:#fbfcfe}
+.property-cell small{color:#61758e}
+.property-cell b{color:#315b8b}
+.synonym-list span{background:#edf3fb;color:#4b6688}
+.molecule-editor-loading{background:#f1f5fa;border-color:#cbd9e9;color:#45698f}
+.molecule-editor-progress{background:rgba(242,247,253,.96);color:#24466d}
+.molecule-editor-progress small{color:#536d8b}
+.structure-editor-closed{background:#f5f8fc;border-color:#cbd9e9}
+.structure-editor-closed p{color:#536a85}
+.structure-balance-action{background:#edf4fc}
+.structure-balance-action p{color:#58718e}
+.footer{color:#6b7e96}
+.balanced-equation{color:#205f9f}
+@media(max-width:620px){
+  .sidebar{border-bottom:1px solid #355477}
+  .nav-link.selected{box-shadow:inset 0 -2px #83b9f5}
+}
+
+/* Ketcher canvas and toolbars follow the same blue palette. */
+.structure-editor-shell .Ketcher-root{background:#fff!important;color:#1c2d43!important}
+.structure-editor-shell .Ketcher-root [data-testid="top-toolbar"]{background:#e2ecf9!important;color:#21456f!important;border-bottom:1px solid #c7d7eb!important;box-shadow:0 2px 5px rgba(30,62,102,.12)!important}
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar"],
+.structure-editor-shell .Ketcher-root [data-testid="right-toolbar"],
+.structure-editor-shell .Ketcher-root [data-testid="bottom-toolbar"]{background:#edf3fb!important;color:#21456f!important}
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar-buttons"]{background:#fff!important;border:1px solid #cbd9ea!important;border-radius:7px!important;box-shadow:0 2px 7px rgba(30,62,102,.12)!important}
+.structure-editor-shell .Ketcher-root [data-testid="top-toolbar"] button,
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar"] button,
+.structure-editor-shell .Ketcher-root [data-testid="right-toolbar"] button,
+.structure-editor-shell .Ketcher-root [data-testid="bottom-toolbar"] button{color:#21456f!important}
+.structure-editor-shell .Ketcher-root [data-testid="top-toolbar"] button:hover,
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar"] button:hover,
+.structure-editor-shell .Ketcher-root [data-testid="right-toolbar"] button:hover,
+.structure-editor-shell .Ketcher-root [data-testid="bottom-toolbar"] button:hover{background:#d3e4f8!important;border-radius:5px!important}
+.structure-editor-shell .Ketcher-root input,
+.structure-editor-shell .Ketcher-root select,
+.structure-editor-shell .Ketcher-root textarea{color:#1c3552!important;background:#fff!important;border-color:#adbfda!important}
+.structure-editor-shell .Ketcher-root [role="dialog"]{color:#1c3552!important;background:#fff!important}

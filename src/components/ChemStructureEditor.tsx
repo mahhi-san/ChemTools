@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Editor } from "ketcher-react";
-import { StandaloneStructServiceProvider } from "ketcher-standalone/dist/binaryWasm";
+import { StandaloneStructServiceProvider } from "ketcher-standalone";
 import "ketcher-react/dist/index.css";
 
 export interface KetcherEditorApi {
