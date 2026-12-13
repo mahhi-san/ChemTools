@@ -12,9 +12,10 @@ export interface KetcherEditorApi {
 
 interface Props {
   onReady: (editor: KetcherEditorApi) => void;
+  onError?: (message: string) => void;
 }
 
-export default function ChemStructureEditor({ onReady }: Props) {
+export default function ChemStructureEditor({ onReady, onError }: Props) {
   const provider = useMemo(() => new StandaloneStructServiceProvider(), []);
 
   return (
@@ -23,6 +24,7 @@ export default function ChemStructureEditor({ onReady }: Props) {
         staticResourcesUrl={`${import.meta.env.BASE_URL}ketcher-assets`}
         structServiceProvider={provider}
         disableMacromoleculesEditor
+        errorHandler={(message) => onError?.(message)}
         onInit={onReady}
       />
     </div>

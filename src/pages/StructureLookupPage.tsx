@@ -121,7 +121,7 @@ export default function StructureLookupPage() {
           </div>
 
           <Suspense fallback={<div className="structure-editor-shell"><p className="editor-status">Ketcherを読み込んでいます...</p></div>}>
-            <ChemStructureEditor onReady={onEditorReady} />
+            <ChemStructureEditor onReady={onEditorReady} onError={setError} />
           </Suspense>
 
           <div className="structure-examples">
