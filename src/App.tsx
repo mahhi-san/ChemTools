@@ -487,10 +487,10 @@ function SolutionPage() {
             </select>
           </label>
           <label>1液目の濃度
-            <input className="large-input" type="number" min="0" step="any" value={firstConcentration} onChange={(event) => setFirstConcentration(event.target.value)} placeholder="例: 0.1" />
+            <input className="large-input" type="number" min="0" step="any" value={firstConcentration} onChange={(event) => setFirstConcentration(event.target.value)} placeholder="濃度を入力" />
           </label>
           <label>1液目の体積
-            <input className="large-input" type="number" min="0" step="any" value={firstVolume} onChange={(event) => setFirstVolume(event.target.value)} placeholder="例: 100" />
+            <input className="large-input" type="number" min="0" step="any" value={firstVolume} onChange={(event) => setFirstVolume(event.target.value)} placeholder="体積を入力" />
           </label>
           <label>2液目の濃度
             <input className="large-input" type="number" min="0" step="any" value={secondConcentration} onChange={(event) => setSecondConcentration(event.target.value)} placeholder="濃度を入力" />
