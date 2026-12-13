@@ -239,3 +239,51 @@ body{color:#1b2a41;background:#eef2f8}
 .structure-editor-shell .jsme-host > div {
   max-width: 100%;
 }
+
+
+/* Reactio Draw remote embed */
+.reactio-editor-shell{
+  position:relative;
+  padding:0;
+  min-width:0;
+  isolation:isolate;
+}
+.reactio-editor-shell iframe{
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:100%;
+  border:0;
+  background:#fff;
+}
+.reactio-editor-status{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:18px;
+  background:rgba(245,248,252,.97);
+  color:#26466e;
+  text-align:center;
+  pointer-events:none;
+}
+.reactio-editor-status b{font-size:12px}
+.reactio-editor-status small{max-width:38em;color:#5b718c;font-size:10px;line-height:1.6}
+.reactio-editor-shell .loading-spinner{border-color:#d5e2f1;border-top-color:#2868b2}
+.molar-structure-data .property-cell b{
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  line-height:1.5;
+}
+.molecule-input .reactio-editor-shell{height:430px;min-height:360px}
+.structure-editor-panel .reactio-editor-shell{height:650px;min-height:480px}
+.editor-status a{color:#2868b2;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:700px){
+  .molecule-input .reactio-editor-shell{height:390px;min-height:340px}
+  .structure-editor-panel .reactio-editor-shell{height:560px;min-height:440px}
+}
