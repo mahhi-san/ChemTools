@@ -188,7 +188,7 @@ function MolarPage() {
           {structureSmiles && <div className="structure-source">
             <small>構造式から取得したSMILES</small>
             <code>{structureSmiles}</code>
-            {structureWeight !== null && <p>Ketcher計算値：{fmt(structureWeight, 5)} g/mol（本欄のモル質量は元素データから再計算）</p>}
+            {structureWeight !== null && <p>構造エディタ計算値：{fmt(structureWeight, 5)} g/mol（本欄のモル質量は元素データから再計算）</p>}
           </div>}
           <h3>元素組成</h3>
           <div className="table">
@@ -207,7 +207,7 @@ function MolarPage() {
           setStructureSmiles("");
           setStructureWeight(null);
         }}>{sample}<span>↗</span></button>)}
-        <h3>対応する表記</h3><p>元素記号、原子数、丸括弧・角括弧、水和物の中点記号に対応します。構造式入力はKetcherの中性分子式を受け取ります。</p>
+        <h3>対応する表記</h3><p>元素記号、原子数、丸括弧・角括弧、水和物の中点記号に対応します。構造式入力はJSMEで描画し、OpenChemLibで中性分子式に変換します。</p>
         <div className="note">電荷、同位体指定、水和物以外の特殊な付加体表記は確認が必要です。構造式から取り込んだSMILESは構造の記録用で、分子式を元素データから計算し直します。</div>
       </aside>
     </div>

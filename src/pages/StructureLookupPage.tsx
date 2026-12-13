@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useState } from "react";
-import type { KetcherEditorApi } from "../components/ChemStructureEditor";
+import type { StructureEditorApi } from "../components/ChemStructureEditor";
 import { searchPubChemBySmiles, type PubChemCompound } from "../chemistry/pubchem";
 import { saveCompounds } from "../chemistry/localDatabase";
 
@@ -18,7 +18,7 @@ function displayValue(value: string | number | undefined, unit = ""): string {
 }
 
 export default function StructureLookupPage() {
-  const [editor, setEditor] = useState<KetcherEditorApi | null>(null);
+  const [editor, setEditor] = useState<StructureEditorApi | null>(null);
   const [smiles, setSmiles] = useState("");
   const [localProperties, setLocalProperties] = useState<Record<string, string | number | boolean> | null>(null);
   const [compound, setCompound] = useState<PubChemCompound | null>(null);
@@ -27,7 +27,7 @@ export default function StructureLookupPage() {
   const [editorReady, setEditorReady] = useState(false);
   const [savedMessage, setSavedMessage] = useState("");
 
-  const onEditorReady = useCallback((instance: KetcherEditorApi) => {
+  const onEditorReady = useCallback((instance: StructureEditorApi) => {
     setEditor(instance);
     setEditorReady(true);
   }, []);
@@ -132,7 +132,7 @@ export default function StructureLookupPage() {
             </button>
           </div>
 
-          <Suspense fallback={<div className="structure-editor-shell"><p className="editor-status">Ketcherを読み込んでいます...</p></div>}>
+          <Suspense fallback={<div className="structure-editor-shell"><p className="editor-status">JSMEを読み込んでいます...</p></div>}>
             <ChemStructureEditor onReady={onEditorReady} onError={setError} />
           </Suspense>
 
