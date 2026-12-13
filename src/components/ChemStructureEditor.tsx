@@ -5,7 +5,7 @@ import "ketcher-react/dist/index.css";
 
 export interface KetcherEditorApi {
   getSmiles(isExtended?: boolean): Promise<string>;
-  calculate(): Promise<Record<string, string>>;
+  calculate(): Promise<Record<string, string | number | boolean>>;
   setMolecule(structure: string): Promise<void>;
   getMolfile?(format?: "v2000" | "v3000"): Promise<string>;
 }

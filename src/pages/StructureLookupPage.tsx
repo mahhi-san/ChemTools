@@ -19,7 +19,7 @@ function displayValue(value: string | number | undefined, unit = ""): string {
 export default function StructureLookupPage() {
   const [editor, setEditor] = useState<KetcherEditorApi | null>(null);
   const [smiles, setSmiles] = useState("");
-  const [localProperties, setLocalProperties] = useState<Record<string, string> | null>(null);
+  const [localProperties, setLocalProperties] = useState<Record<string, string | number | boolean> | null>(null);
   const [compound, setCompound] = useState<PubChemCompound | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
