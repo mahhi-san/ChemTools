@@ -65,7 +65,7 @@ export default function MoleculeStructureInput({ title = "構造式を描く", o
         </button>
       </div>
       <Suspense fallback={<div className="molecule-editor-loading">Ketcherを読み込んでいます...</div>}>
-        <ChemStructureEditor onReady={setEditor} onError={setError} />
+        <ChemStructureEditor onReady={onReady} onError={setError} />
       </Suspense>
       {error && <p className="editor-error">{error}</p>}
       <p className="editor-status">作図した構造を分子式・SMILESへ変換します。中性分子を前提とした計算です。</p>

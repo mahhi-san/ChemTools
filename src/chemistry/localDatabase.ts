@@ -148,8 +148,11 @@ function parseCsvRows(text: string): string[][] {
 
 function pick(row: Record<string, string>, ...names: string[]): string | undefined {
   for (const name of names) {
-    const value = row[normalizeHeader(name)];
-    if (value !== undefined && value.trim() !== "") return value.trim();
+    const normalizedName = normalizeHeader(name);
+    const entry = Object.entries(row).find(([key, value]) =>
+      normalizeHeader(key) === normalizedName && value.trim() !== ""
+    );
+    if (entry) return entry[1].trim();
   }
   return undefined;
 }
