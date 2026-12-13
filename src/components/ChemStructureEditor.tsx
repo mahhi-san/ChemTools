@@ -170,7 +170,7 @@ export default function ChemStructureEditor({ onReady, onError }: Props) {
       ]));
       const charge = toFiniteNumber(findField(combined, ["charge", "formalCharge"]));
       const protonatedMass = toFiniteNumber(findField(combined, [
-        "mPlusH", "mhPlus", "mh", "protonatedMass", "mOverZ", "mh"
+        "mPlusH", "mhPlus", "mh", "protonatedMass", "mOverZ"
       ]));
 
       if (typeof formula !== "string" || !formula.trim()) {
@@ -195,7 +195,7 @@ export default function ChemStructureEditor({ onReady, onError }: Props) {
         "formula", "molecularformula", "gross", "mw", "molwt", "molecularweight",
         "molecularmass", "molweight", "mwt", "exactmass", "monoisotopicmass",
         "monoisotopic", "exact", "charge", "formalcharge", "mplusH", "mhPlus",
-        "protonatedMass", "mOverZ"
+        "protonatedMass", "mOverZ", "mh"
       ].map(normalizeKey));
 
       const dataOnly: Record<string, unknown> = {};
