@@ -7,6 +7,7 @@ export interface DrawnMolecule {
   formula: string;
   smiles: string;
   molecularWeight: number | null;
+  properties: Record<string, string | number | boolean>;
 }
 
 interface Props {
@@ -20,6 +21,7 @@ export default function MoleculeStructureInput({ title = "構造式を描く", o
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [editorReady, setEditorReady] = useState(false);
+
   const onReady = useCallback((instance: StructureEditorApi) => {
     setEditor(instance);
     if (initialSmiles) {
@@ -31,6 +33,7 @@ export default function MoleculeStructureInput({ title = "構造式を描く", o
       setEditorReady(true);
     }
   }, [initialSmiles]);
+
   const handleEditorError = useCallback((message: string) => {
     setError(message);
     setEditorReady(true);
@@ -55,7 +58,8 @@ export default function MoleculeStructureInput({ title = "構造式を描く", o
       onApply({
         formula: formula.trim(),
         smiles,
-        molecularWeight: molecularWeight !== null && Number.isFinite(molecularWeight) ? molecularWeight : null
+        molecularWeight: molecularWeight !== null && Number.isFinite(molecularWeight) ? molecularWeight : null,
+        properties
       });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "構造式を処理できませんでした。");
@@ -68,22 +72,23 @@ export default function MoleculeStructureInput({ title = "構造式を描く", o
     <div className="molecule-input">
       <div className="molecule-input-heading">
         <b>{title}</b>
-        <button className="primary-button" type="button" onClick={apply} disabled={!editor || loading}>
-          {loading ? "変換中..." : "分子式を反映"}
+        <button className="primary-button" type="button" onClick={apply} disabled={!editor || loading || !editorReady}>
+          {loading ? "物質データを取得中..." : "分子式・物質データを反映"}
         </button>
       </div>
-      <Suspense fallback={<div className="molecule-editor-loading"><span className="loading-spinner" />JSMEを読み込んでいます...</div>}>
+      <Suspense fallback={<div className="molecule-editor-loading"><span className="loading-spinner" />Reactio Drawを読み込んでいます...</div>}>
         <div className="molecule-editor-stage" aria-busy={!editorReady}>
           <ChemStructureEditor onReady={onReady} onError={handleEditorError} />
           {!editorReady && <div className="molecule-editor-progress" role="status">
             <span className="loading-spinner" />
-            <b>JSMEを準備しています...</b>
-            <small>初回はエディタ本体の読み込みに少し時間がかかります。</small>
+            <b>Reactio Drawを準備しています...</b>
+            <small>公式Web版エディタを読み込んでいます。</small>
           </div>}
         </div>
       </Suspense>
       {error && <p className="editor-error">{error}</p>}
-      <p className="editor-status">作図した構造を分子式・SMILESへ変換します。中性分子を前提とした計算です。</p>
+      <p className="editor-status">描画した構造から分子式、分子量、精密質量、元素分析、物性値を取得します。外部エディタの解析値は計算方法・定義を確認して使用してください。</p>
+      <p className="editor-status">構造式エディタ：<a href="https://github.com/Paivel/reactio-draw" target="_blank" rel="noreferrer">Reactio Draw（MPL-2.0）</a></p>
     </div>
   );
 }
