@@ -143,26 +143,70 @@ function PageHeader({ eyebrow, title, description }: { eyebrow: string; title: s
   return <div className="page-heading"><label>{eyebrow}</label><h1>{title}</h1><p>{description}</p></div>;
 }
 
+function formatStructurePropertyLabel(key: string): string {
+  const label = key.replace(/^data:/, "").replace(/ · /g, " / ");
+  const labels: Record<string, string> = {
+    "exact-mass": "精密質量",
+    "monoisotopic-mass": "モノアイソトピック質量",
+    "charge": "形式電荷",
+    "[M+H]+": "[M+H]⁺",
+    "data:elemental analysis": "元素分析（計算値）",
+    "data:isotope pattern": "同位体パターン",
+    "data:cLogP": "cLogP",
+    "data:TPSA": "TPSA",
+    "data:H-bond donors": "水素結合供与体",
+    "data:H-bond acceptors": "水素結合受容体",
+    "data:rotatable bonds": "回転可能結合",
+    "data:rule of five": "LipinskiのRule of Five",
+    "data:stereocentres": "立体中心",
+    "data:stereo double bonds": "立体化学（二重結合）"
+  };
+  return labels[key] ?? label.replace(/([a-z])([A-Z])/g, "$1 $2");
+}
+
 function MolarPage() {
   const [formula, setFormula] = useState("");
   const [mass, setMass] = useState("");
   const [inputMode, setInputMode] = useState<"formula" | "structure">("formula");
   const [structureSmiles, setStructureSmiles] = useState("");
   const [structureWeight, setStructureWeight] = useState<number | null>(null);
+  const [structureProperties, setStructureProperties] = useState<Record<string, string | number | boolean> | null>(null);
   const calculation = useFormula(formula);
   const result = calculation.value;
+  const displayMolarMass = structureWeight ?? result?.molarMass ?? null;
   const massValue = Number(mass);
   const validMass = mass.trim() !== "" && Number.isFinite(massValue) && massValue >= 0;
-  const amount = result && validMass ? massValue / result.molarMass : null;
+  const amount = displayMolarMass !== null && validMass && displayMolarMass > 0
+    ? massValue / displayMolarMass
+    : null;
 
-  function applyStructure(molecule: { formula: string; smiles: string; molecularWeight: number | null }) {
+  function applyStructure(molecule: {
+    formula: string;
+    smiles: string;
+    molecularWeight: number | null;
+    properties: Record<string, string | number | boolean>;
+  }) {
     setFormula(molecule.formula);
     setStructureSmiles(molecule.smiles);
     setStructureWeight(molecule.molecularWeight);
+    setStructureProperties(molecule.properties);
   }
 
+  function clearStructureData() {
+    setStructureSmiles("");
+    setStructureWeight(null);
+    setStructureProperties(null);
+  }
+
+  const extraProperties = structureProperties
+    ? Object.entries(structureProperties).filter(([key]) =>
+        key === "exact-mass" || key === "monoisotopic-mass" ||
+        key === "charge" || key === "[M+H]+" || key.startsWith("data:")
+      )
+    : [];
+
   return <>
-    <PageHeader eyebrow="CALCULATORS / BASIC CHEMISTRY" title="分子量・物質量計算" description="化学式または2D構造式から分子量を求め、質量から物質量・粒子数へ換算します。" />
+    <PageHeader eyebrow="CALCULATORS / BASIC CHEMISTRY" title="分子量・物質量計算" description="化学式または2D構造式から分子量を求め、物質データ・元素組成・質量から物質量を計算します。" />
     <div className="calculator-grid">
       <section className="panel calculator">
         <label>MOLECULAR FORMULA / STRUCTURE</label><h2>化学式・構造式</h2>
@@ -173,23 +217,45 @@ function MolarPage() {
         {inputMode === "formula" ? (
           <input className="large-input formula" value={formula} onChange={(event) => {
             setFormula(event.target.value);
-            setStructureSmiles("");
-            setStructureWeight(null);
+            clearStructureData();
           }} placeholder="例: CuSO4·5H2O" spellCheck={false} />
         ) : (
-          <Suspense fallback={<div className="molecule-editor-loading">構造式エディタを読み込んでいます...</div>}>
+          <Suspense fallback={<div className="molecule-editor-loading">Reactio Drawを読み込んでいます...</div>}>
             <MoleculeStructureInput onApply={applyStructure} />
           </Suspense>
         )}
         {calculation.error && formula.trim() !== "" && <p className="error">{calculation.error}</p>}
-        {!result && formula.trim() === "" && <p className="muted">化学式を入力するか、構造式を描いて「分子式を反映」を押してください。</p>}
-        {result && <>
-          <div className="answer"><small>MOLAR MASS</small><strong>{fmt(result.molarMass, 5)} <span>g/mol</span></strong><p>総原子数：{result.totalAtoms}</p></div>
+        {!result && formula.trim() === "" && <p className="muted">化学式を入力するか、構造式を描いて「分子式・物質データを反映」を押してください。</p>}
+        {result && displayMolarMass !== null && <>
+          <div className="answer">
+            <small>MOLAR MASS / モル質量</small>
+            <strong>{fmt(displayMolarMass, 6)} <span>g/mol</span></strong>
+            <p>分子式：{result.formula} · 総原子数：{result.totalAtoms}</p>
+            {structureWeight !== null && <p>構造式エンジンによる計算値を使用しています。</p>}
+          </div>
           {structureSmiles && <div className="structure-source">
             <small>構造式から取得したSMILES</small>
             <code>{structureSmiles}</code>
-            {structureWeight !== null && <p>構造エディタ計算値：{fmt(structureWeight, 5)} g/mol（本欄のモル質量は元素データから再計算）</p>}
           </div>}
+
+          {extraProperties.length > 0 && (
+            <>
+              <h3>構造式から取得した物質データ</h3>
+              <div className="property-grid molar-structure-data">
+                {extraProperties.map(([key, value]) => (
+                  <div className="property-cell" key={key}>
+                    <small>{formatStructurePropertyLabel(key)}</small>
+                    <b>{String(value)}</b>
+                  </div>
+                ))}
+              </div>
+              <p className="note">
+                データ出典：Reactio Drawの構造解析。精密質量、元素分析、同位体パターン、cLogP、TPSAなどは
+                構造モデルに基づく計算値です。実測値・純度・安全性を示すものではありません。
+              </p>
+            </>
+          )}
+
           <h3>元素組成</h3>
           <div className="table">
             <div className="table-row table-head"><span>元素</span><span>原子数</span><span>質量寄与</span><span>質量比</span></div>
@@ -204,16 +270,14 @@ function MolarPage() {
         {["NaCl","Al2(SO4)3","K4[Fe(CN)6]","CuSO4·5H2O","(NH4)2SO4"].map((sample) => <button key={sample} onClick={() => {
           setFormula(sample);
           setInputMode("formula");
-          setStructureSmiles("");
-          setStructureWeight(null);
+          clearStructureData();
         }}>{sample}<span>↗</span></button>)}
-        <h3>対応する表記</h3><p>元素記号、原子数、丸括弧・角括弧、水和物の中点記号に対応します。構造式入力はJSMEで描画し、OpenChemLibで中性分子式に変換します。</p>
-        <div className="note">電荷、同位体指定、水和物以外の特殊な付加体表記は確認が必要です。構造式から取り込んだSMILESは構造の記録用で、分子式を元素データから計算し直します。</div>
+        <h3>対応する表記</h3><p>元素記号、原子数、丸括弧・角括弧、水和物の中点記号に対応します。構造式入力ではReactio Drawで分子式・分子量・物性データを取得します。</p>
+        <div className="note">化学式入力ではChemToolsの元素データ、構造式入力ではReactio Drawの解析結果を使用します。イオン・同位体・塩などは表示された分子式と形式電荷を確認してください。</div>
       </aside>
     </div>
   </>;
 }
-
 function UnitsPage() {
   const [category, setCategory] = useState<UnitCategory>("mass");
   const [value, setValue] = useState("");
