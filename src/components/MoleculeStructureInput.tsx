@@ -19,14 +19,22 @@ export default function MoleculeStructureInput({ title = "構造式を描く", o
   const [editor, setEditor] = useState<KetcherEditorApi | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [editorReady, setEditorReady] = useState(false);
   const onReady = useCallback((instance: KetcherEditorApi) => {
     setEditor(instance);
     if (initialSmiles) {
-      void instance.setMolecule(initialSmiles).catch((cause: unknown) => {
+      void instance.setMolecule(initialSmiles).then(() => setEditorReady(true)).catch((cause: unknown) => {
         setError(cause instanceof Error ? cause.message : "構造式を読み込めませんでした。");
+        setEditorReady(true);
       });
+    } else {
+      setEditorReady(true);
     }
   }, [initialSmiles]);
+  const handleEditorError = useCallback((message: string) => {
+    setError(message);
+    setEditorReady(true);
+  }, []);
 
   const apply = useCallback(async () => {
     if (!editor) return;
@@ -64,8 +72,15 @@ export default function MoleculeStructureInput({ title = "構造式を描く", o
           {loading ? "変換中..." : "分子式を反映"}
         </button>
       </div>
-      <Suspense fallback={<div className="molecule-editor-loading">Ketcherを読み込んでいます...</div>}>
-        <ChemStructureEditor onReady={onReady} onError={setError} />
+      <Suspense fallback={<div className="molecule-editor-loading"><span className="loading-spinner" />Ketcherを読み込んでいます...</div>}>
+        <div className="molecule-editor-stage" aria-busy={!editorReady}>
+          <ChemStructureEditor onReady={onReady} onError={handleEditorError} />
+          {!editorReady && <div className="molecule-editor-progress" role="status">
+            <span className="loading-spinner" />
+            <b>Ketcherを準備しています</b>
+            <small>初回はエディタ本体の読み込みに少し時間がかかります。</small>
+          </div>}
+        </div>
       </Suspense>
       {error && <p className="editor-error">{error}</p>}
       <p className="editor-status">作図した構造を分子式・SMILESへ変換します。中性分子を前提とした計算です。</p>
