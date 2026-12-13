@@ -7,6 +7,10 @@ const StructureLookupPage = lazy(() => import("./pages/StructureLookupPage"));
 const MoleculeStructureInput = lazy(() => import("./components/MoleculeStructureInput"));
 const CompoundDatabasePage = lazy(() => import("./pages/CompoundDatabasePage"));
 
+function preloadChemStructureEditor(): void {
+  void import("./components/ChemStructureEditor");
+}
+
 type Page = "home" | "molar" | "units" | "solution" | "reaction" | "structure" | "physical" | "database" | "notebook";
 
 const nav: Array<{ id: Page; label: string; section: string; icon: string }> = [
@@ -53,7 +57,7 @@ export default function App() {
           const items = nav.filter((item) => item.section === group && item.label.toLowerCase().includes(search.toLowerCase()));
           return items.length ? <div className="nav-group" key={group}>
             <p>{group}</p>
-            {items.map((item) => <button key={item.id} className={page === item.id ? "nav-link selected" : "nav-link"} onClick={() => setPage(item.id)}>
+            {items.map((item) => <button key={item.id} className={page === item.id ? "nav-link selected" : "nav-link"} onPointerEnter={() => { if (item.id === "molar" || item.id === "reaction" || item.id === "structure") preloadChemStructureEditor(); }} onFocus={() => { if (item.id === "molar" || item.id === "reaction" || item.id === "structure") preloadChemStructureEditor(); }} onClick={() => { if (item.id === "molar" || item.id === "reaction" || item.id === "structure") preloadChemStructureEditor(); setPage(item.id); }}>
               <span>{item.icon}</span>{item.label}
             </button>)}
           </div> : null;
@@ -164,7 +168,7 @@ function MolarPage() {
         <label>MOLECULAR FORMULA / STRUCTURE</label><h2>化学式・構造式</h2>
         <div className="mode-switch">
           <button className={inputMode === "formula" ? "active" : ""} onClick={() => setInputMode("formula")}>化学式で入力</button>
-          <button className={inputMode === "structure" ? "active" : ""} onClick={() => setInputMode("structure")}>構造式で入力</button>
+          <button className={inputMode === "structure" ? "active" : ""} onPointerEnter={preloadChemStructureEditor} onFocus={preloadChemStructureEditor} onClick={() => { preloadChemStructureEditor(); setInputMode("structure"); }}>構造式で入力</button>
         </div>
         {inputMode === "formula" ? (
           <input className="large-input formula" value={formula} onChange={(event) => {
@@ -320,6 +324,7 @@ function ReactionPage() {
   const [actualProductMass, setActualProductMass] = useState("");
   const [structureReactants, setStructureReactants] = useState<ReactionStructureTerm[]>(() => [createStructureTerm("reactant")]);
   const [structureProducts, setStructureProducts] = useState<ReactionStructureTerm[]>(() => [createStructureTerm("product")]);
+  const [activeStructureEditor, setActiveStructureEditor] = useState<string | null>(null);
 
   const reactionCalculation = useMemo(() => {
     if (equation.trim() === "") return { reaction: null, error: "" };
@@ -379,7 +384,7 @@ function ReactionPage() {
       <label>REACTION INPUT</label><h2>反応物・生成物の入力</h2>
       <div className="mode-switch">
         <button className={inputMode === "formula" ? "active" : ""} onClick={() => setInputMode("formula")}>化学式で入力</button>
-        <button className={inputMode === "structure" ? "active" : ""} onClick={() => setInputMode("structure")}>構造式で入力</button>
+        <button className={inputMode === "structure" ? "active" : ""} onPointerEnter={preloadChemStructureEditor} onFocus={preloadChemStructureEditor} onClick={() => { preloadChemStructureEditor(); setInputMode("structure"); setActiveStructureEditor((current) => current ?? structureReactants[0]?.id ?? null); }}>構造式で入力</button>
       </div>
 
       {inputMode === "formula" ? (
@@ -395,11 +400,18 @@ function ReactionPage() {
               <div className="reaction-structure-card" key={term.id}>
                 <div className="reaction-structure-card-heading">
                   <b>反応物 {index + 1}{term.formula ? " · " + term.formula : ""}</b>
-                  <button className="secondary-button" disabled={structureReactants.length <= 1} onClick={() => setStructureReactants((items) => items.filter((item) => item.id !== term.id))}>削除</button>
+                  <button className="secondary-button" disabled={structureReactants.length <= 1} onClick={() => { if (activeStructureEditor === term.id) setActiveStructureEditor(null); setStructureReactants((items) => items.filter((item) => item.id !== term.id)); }}>削除</button>
                 </div>
-                <Suspense fallback={<div className="molecule-editor-loading">構造式エディタを読み込んでいます...</div>}>
-                  <MoleculeStructureInput title={"反応物 " + (index + 1)} onApply={(molecule) => applyStructure("reactant", term.id, molecule)} />
-                </Suspense>
+                {activeStructureEditor === term.id ? (
+                  <Suspense fallback={<div className="molecule-editor-loading">構造式エディタを読み込んでいます...</div>}>
+                    <MoleculeStructureInput title={"反応物 " + (index + 1)} initialSmiles={term.smiles || undefined} onApply={(molecule) => applyStructure("reactant", term.id, molecule)} />
+                  </Suspense>
+                ) : (
+                  <div className="structure-editor-closed">
+                    <p>{term.formula ? "分子式: " + term.formula : "構造式はまだ登録されていません。"}</p>
+                    <button className="secondary-button" onPointerEnter={preloadChemStructureEditor} onClick={() => { preloadChemStructureEditor(); setActiveStructureEditor(term.id); }}>{term.smiles ? "この構造式を編集" : "構造式を描く"}</button>
+                  </div>
+                )}
               </div>
             ))}
             <button className="secondary-button" onClick={() => setStructureReactants((items) => [...items, createStructureTerm("reactant")])}>＋ 反応物を追加</button>
@@ -410,11 +422,18 @@ function ReactionPage() {
               <div className="reaction-structure-card" key={term.id}>
                 <div className="reaction-structure-card-heading">
                   <b>生成物 {index + 1}{term.formula ? " · " + term.formula : ""}</b>
-                  <button className="secondary-button" disabled={structureProducts.length <= 1} onClick={() => setStructureProducts((items) => items.filter((item) => item.id !== term.id))}>削除</button>
+                  <button className="secondary-button" disabled={structureProducts.length <= 1} onClick={() => { if (activeStructureEditor === term.id) setActiveStructureEditor(null); setStructureProducts((items) => items.filter((item) => item.id !== term.id)); }}>削除</button>
                 </div>
-                <Suspense fallback={<div className="molecule-editor-loading">構造式エディタを読み込んでいます...</div>}>
-                  <MoleculeStructureInput title={"生成物 " + (index + 1)} onApply={(molecule) => applyStructure("product", term.id, molecule)} />
-                </Suspense>
+                {activeStructureEditor === term.id ? (
+                  <Suspense fallback={<div className="molecule-editor-loading">構造式エディタを読み込んでいます...</div>}>
+                    <MoleculeStructureInput title={"生成物 " + (index + 1)} initialSmiles={term.smiles || undefined} onApply={(molecule) => applyStructure("product", term.id, molecule)} />
+                  </Suspense>
+                ) : (
+                  <div className="structure-editor-closed">
+                    <p>{term.formula ? "分子式: " + term.formula : "構造式はまだ登録されていません。"}</p>
+                    <button className="secondary-button" onPointerEnter={preloadChemStructureEditor} onClick={() => { preloadChemStructureEditor(); setActiveStructureEditor(term.id); }}>{term.smiles ? "この構造式を編集" : "構造式を描く"}</button>
+                  </div>
+                )}
               </div>
             ))}
             <button className="secondary-button" onClick={() => setStructureProducts((items) => [...items, createStructureTerm("product")])}>＋ 生成物を追加</button>
