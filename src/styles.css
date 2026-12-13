@@ -287,3 +287,19 @@ body{color:#1b2a41;background:#eef2f8}
   .molecule-input .reactio-editor-shell{height:390px;min-height:340px}
   .structure-editor-panel .reactio-editor-shell{height:560px;min-height:440px}
 }
+
+
+/* Solution preparation: dilution and solution mixing */
+.solution-modes{margin:12px 0 18px;flex-wrap:wrap}
+.solution-modes button{min-width:88px}
+.solution-unit-row{margin-top:14px}
+.solution-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.solution-results .answer{min-width:0;margin-top:14px}
+.solution-results .answer strong{font-size:clamp(18px,2.4vw,24px)}
+.solution-secondary-results{margin-top:12px;padding:13px 15px;border:1px solid #dce5f0;border-radius:7px;background:#f5f8fc}
+.solution-secondary-results b{color:#315f91}
+@media(max-width:620px){
+  .solution-results{grid-template-columns:1fr;gap:0}
+  .solution-modes{width:100%}
+  .solution-modes button{flex:1;min-width:0;padding-inline:7px}
+}
