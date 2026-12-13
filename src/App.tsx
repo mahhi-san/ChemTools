@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { calculateMolarMass, formatFormula } from "./chemistry/formula";
+import { calculateMolarMass } from "./chemistry/formula";
 import { balanceReaction, calculateReactionYield } from "./chemistry/reaction";
 
 type Page = "home" | "molar" | "solution" | "reaction" | "physical" | "database" | "notebook";
