@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { calculateMolarMass, formatFormula } from "./chemistry/formula";
+import { balanceReaction, calculateReactionYield } from "./chemistry/reaction";
 
 type Page = "home" | "molar" | "solution" | "reaction" | "physical" | "database" | "notebook";
 
@@ -76,8 +77,6 @@ export default function App() {
 }
 
 function Dashboard({ open }: { open: (page: Page) => void }) {
-  const formula = "CuSO4·5H2O";
-  const result = calculateMolarMass(formula);
   return <>
     <section className="hero">
       <div><label>RESEARCH & EXPERIMENTAL CHEMISTRY</label><h1>化学計算を、<em>ひとつの場所に。</em></h1><p>研究・実験に必要な計算とデータを整理して使えるワークスペース。</p></div>
@@ -93,23 +92,22 @@ function Dashboard({ open }: { open: (page: Page) => void }) {
       <div className="tool-grid">
         <ToolCard icon="M" title="分子量・物質量" detail="化学式からモル質量と組成を計算" onClick={() => open("molar")} />
         <ToolCard icon="C" title="試薬・溶液調製" detail="モル濃度、純度補正、必要秤量" onClick={() => open("solution")} />
-        <ToolCard icon="⇌" title="反応仕込み" detail="当量、試薬量、理論仕込み量" onClick={() => open("reaction")} />
+        <ToolCard icon="⇌" title="反応仕込み" detail="反応式、限界試薬、理論収量・実収率" onClick={() => open("reaction")} />
         <ToolCard icon="◇" title="物理化学" detail="平衡、熱力学、反応速度論" onClick={() => open("physical")} muted />
       </div>
     </section>
     <section className="lower-grid">
       <div className="panel">
-        <label>QUICK CHECK</label><h2>分子量の計算例</h2>
-        <p>硫酸銅五水和物の分子量</p>
-        <div className="quick-result"><span>{formatFormula(formula)}</span><b>{fmt(result.molarMass, 4)} <small>g/mol</small></b></div>
-        <button className="text-button" onClick={() => open("molar")}>分子量計算を開く →</button>
+        <label>QUICK START</label><h2>入力は空欄から</h2>
+        <p>各計算ページでは、化学式や条件を入力すると結果が表示されます。入力例は必要なときだけ選択できます。</p>
+        <button className="text-button" onClick={() => open("molar")}>分子量・物質量計算を開く →</button>
       </div>
       <div className="panel">
-        <label>ROADMAP</label><h2>開発予定</h2>
+        <label>ROADMAP</label><h2>開発状況</h2>
         <ul className="roadmap">
           <li className="done">化学式・分子量計算 <small>実装</small></li>
-          <li className="current">溶液・試薬調製 <small>実装</small></li>
-          <li>反応仕込み・収率 <small>実装</small></li>
+          <li className="done">溶液・試薬調製（基本） <small>実装</small></li>
+          <li className="current">反応式係数合わせ・理論収量 <small>実装</small></li>
           <li>物理化学・実験ノート <small>予定</small></li>
         </ul>
         <p className="note">分析化学・電気化学は初期開発の対象外です。</p>
@@ -131,8 +129,8 @@ function PageHeader({ eyebrow, title, description }: { eyebrow: string; title: s
 }
 
 function MolarPage() {
-  const [formula, setFormula] = useState("CuSO4·5H2O");
-  const [mass, setMass] = useState("2.50");
+  const [formula, setFormula] = useState("");
+  const [mass, setMass] = useState("");
   const calculation = useFormula(formula);
   const result = calculation.value;
   const massValue = Number(mass);
@@ -145,7 +143,8 @@ function MolarPage() {
       <section className="panel calculator">
         <label>CHEMICAL FORMULA</label><h2>化学式</h2>
         <input className="large-input formula" value={formula} onChange={(event) => setFormula(event.target.value)} placeholder="例: CuSO4·5H2O" spellCheck={false} />
-        {calculation.error && <p className="error">{calculation.error}</p>}
+        {calculation.error && formula.trim() !== "" && <p className="error">{calculation.error}</p>}
+        {!result && formula.trim() === "" && <p className="muted">化学式を入力すると、モル質量と元素組成を表示します。</p>}
         {result && <>
           <div className="answer"><small>MOLAR MASS</small><strong>{fmt(result.molarMass, 5)} <span>g/mol</span></strong><p>総原子数：{result.totalAtoms}</p></div>
           <h3>元素組成</h3>
@@ -153,8 +152,8 @@ function MolarPage() {
             <div className="table-row table-head"><span>元素</span><span>原子数</span><span>質量寄与</span><span>質量比</span></div>
             {result.elements.map((element) => <div className="table-row" key={element.symbol}><b>{element.symbol} <small>{element.nameJa}</small></b><span>{element.count}</span><span>{fmt(element.massContribution, 4)}</span><span>{fmt(element.massPercent, 2)}%</span></div>)}
           </div>
-          <div className="subcalc"><label>試料質量から物質量を計算</label><div className="input-with-unit"><input type="number" min="0" step="any" value={mass} onChange={(event) => setMass(event.target.value)} /><span>g</span></div>
-            {validMass && amount !== null ? <div className="answer-inline"><div><small>物質量</small><b>{amount.toExponential(5)} mol</b></div><div><small>粒子数</small><b>{(amount * 6.02214076e23).toExponential(5)} 個</b></div></div> : <p className="muted">0以上の質量を入力してください。</p>}
+          <div className="subcalc"><label>試料質量から物質量を計算</label><div className="input-with-unit"><input type="number" min="0" step="any" value={mass} onChange={(event) => setMass(event.target.value)} placeholder="例: 2.50" /><span>g</span></div>
+            {validMass && amount !== null ? <div className="answer-inline"><div><small>物質量</small><b>{amount.toExponential(5)} mol</b></div><div><small>粒子数</small><b>{(amount * 6.02214076e23).toExponential(5)} 個</b></div></div> : <p className="muted">試料質量を入力すると物質量と粒子数を計算します。</p>}
           </div>
         </>}
       </section>
@@ -168,29 +167,31 @@ function MolarPage() {
 }
 
 function SolutionPage() {
-  const [formula, setFormula] = useState("NaCl");
-  const [concentration, setConcentration] = useState("0.1");
-  const [volume, setVolume] = useState("100");
-  const [purity, setPurity] = useState("99.5");
+  const [formula, setFormula] = useState("");
+  const [concentration, setConcentration] = useState("");
+  const [volume, setVolume] = useState("");
+  const [purity, setPurity] = useState("");
   const result = useFormula(formula);
   const c = Number(concentration);
   const v = Number(volume);
   const p = Number(purity);
-  const valid = result.value && Number.isFinite(c) && c > 0 && Number.isFinite(v) && v > 0 && Number.isFinite(p) && p > 0 && p <= 100;
-  const required = valid ? (c * v / 1000 * result.value.molarMass) / (p / 100) : null;
+  const valid = !!result.value && concentration.trim() !== "" && volume.trim() !== "" && purity.trim() !== "" &&
+    Number.isFinite(c) && c > 0 && Number.isFinite(v) && v > 0 &&
+    Number.isFinite(p) && p > 0 && p <= 100;
+  const required = valid && result.value ? (c * v / 1000 * result.value.molarMass) / (p / 100) : null;
 
   return <>
     <PageHeader eyebrow="CALCULATORS / SOLUTION PREPARATION" title="試薬・溶液調製" description="目標モル濃度、調製体積、試薬純度から必要秤量を計算します。" />
     <div className="panel calculator">
       <label>SOLUTION PREPARATION</label><h2>溶液調製の必要秤量</h2>
       <div className="form-grid">
-        <label>試薬の化学式<input className="large-input formula" value={formula} onChange={(event) => setFormula(event.target.value)} /></label>
-        <label>目標濃度（mol/L）<input className="large-input" type="number" min="0" step="any" value={concentration} onChange={(event) => setConcentration(event.target.value)} /></label>
-        <label>最終体積（mL）<input className="large-input" type="number" min="0" step="any" value={volume} onChange={(event) => setVolume(event.target.value)} /></label>
-        <label>試薬純度（%）<input className="large-input" type="number" min="0.001" max="100" step="any" value={purity} onChange={(event) => setPurity(event.target.value)} /></label>
+        <label>試薬の化学式<input className="large-input formula" value={formula} onChange={(event) => setFormula(event.target.value)} placeholder="例: NaCl" /></label>
+        <label>目標濃度（mol/L）<input className="large-input" type="number" min="0" step="any" value={concentration} onChange={(event) => setConcentration(event.target.value)} placeholder="例: 0.1" /></label>
+        <label>最終体積（mL）<input className="large-input" type="number" min="0" step="any" value={volume} onChange={(event) => setVolume(event.target.value)} placeholder="例: 100" /></label>
+        <label>試薬純度（%）<input className="large-input" type="number" min="0.001" max="100" step="any" value={purity} onChange={(event) => setPurity(event.target.value)} placeholder="例: 99.5" /></label>
       </div>
-      {result.error && <p className="error">{result.error}</p>}
-      {valid && required !== null ? <div className="answer"><small>必要秤量</small><strong>{fmt(required, 5)} <span>g</span></strong><p>分子量 {fmt(result.value.molarMass, 5)} g/mol · 純度補正済み</p></div> : <p className="muted">正の濃度・体積と、0より大きく100以下の純度を入力してください。</p>}
+      {result.error && formula.trim() !== "" && <p className="error">{result.error}</p>}
+      {valid && required !== null ? <div className="answer"><small>必要秤量</small><strong>{fmt(required, 5)} <span>g</span></strong><p>分子量 {fmt(result.value!.molarMass, 5)} g/mol · 純度補正済み</p></div> : <p className="muted">化学式、濃度、最終体積、純度を入力すると必要秤量を計算します。</p>}
       <p className="formula-note">計算式：秤量質量 = C × V × M / 純度（質量分率）</p>
       <p className="note">溶解や混合による体積変化、試薬の吸湿・分解、溶媒中の含量などは別途考慮してください。最終体積はメスフラスコ等で合わせる前提です。</p>
     </div>
@@ -198,35 +199,95 @@ function SolutionPage() {
 }
 
 function ReactionPage() {
-  const [reagent, setReagent] = useState("NaBH4");
-  const [substrateMmol, setSubstrateMmol] = useState("2");
-  const [equivalents, setEquivalents] = useState("1.5");
-  const [purity, setPurity] = useState("98");
-  const [density, setDensity] = useState("");
-  const result = useFormula(reagent);
-  const n = Number(substrateMmol);
-  const eq = Number(equivalents);
-  const p = Number(purity);
-  const d = Number(density);
-  const valid = result.value && Number.isFinite(n) && n > 0 && Number.isFinite(eq) && eq > 0 && Number.isFinite(p) && p > 0 && p <= 100;
-  const mmol = valid ? n * eq : null;
-  const massMg = valid && mmol !== null ? mmol * result.value.molarMass / (p / 100) : null;
-  const volumeMl = massMg !== null && density.trim() !== "" && Number.isFinite(d) && d > 0 ? massMg / 1000 / d : null;
+  const [equation, setEquation] = useState("");
+  const [reactantAmounts, setReactantAmounts] = useState<string[]>([]);
+  const [productIndex, setProductIndex] = useState("");
+  const [actualProductMass, setActualProductMass] = useState("");
+  const reactionCalculation = useMemo(() => {
+    if (equation.trim() === "") return { reaction: null, error: "" };
+    try {
+      return { reaction: balanceReaction(equation), error: "" };
+    } catch (error) {
+      return { reaction: null, error: error instanceof Error ? error.message : "反応式を処理できませんでした。" };
+    }
+  }, [equation]);
+  const reaction = reactionCalculation.reaction;
+  const selectedProductIndex = productIndex === "" ? -1 : Number(productIndex);
+  const amountsReady = !!reaction && reactantAmounts.length === reaction.reactants.length &&
+    reactantAmounts.every((value) => value.trim() !== "" && Number.isFinite(Number(value)) && Number(value) > 0);
+  const actualMassReady = actualProductMass.trim() === "" ||
+    (Number.isFinite(Number(actualProductMass)) && Number(actualProductMass) >= 0);
+  const yieldResult = useMemo(() => {
+    if (!reaction || !amountsReady || selectedProductIndex < 0 || !actualMassReady) return null;
+    try {
+      return calculateReactionYield(
+        reaction,
+        reactantAmounts.map(Number),
+        selectedProductIndex,
+        actualProductMass.trim() === "" ? null : Number(actualProductMass)
+      );
+    } catch {
+      return null;
+    }
+  }, [reaction, amountsReady, reactantAmounts, selectedProductIndex, actualMassReady, actualProductMass]);
+
+  function changeEquation(value: string) {
+    setEquation(value);
+    setReactantAmounts([]);
+    setProductIndex("");
+    setActualProductMass("");
+  }
 
   return <>
-    <PageHeader eyebrow="CALCULATORS / REACTION SETUP" title="反応仕込み計算" description="基質の物質量と当量から、試薬・触媒の必要量を見積もります。" />
+    <PageHeader eyebrow="CALCULATORS / REACTION STOICHIOMETRY" title="反応式・仕込み・収率計算" description="反応式の係数を合わせ、限界試薬と生成物の理論収量・実収率を計算します。" />
     <div className="panel calculator">
-      <label>REACTION REAGENT CALCULATOR</label><h2>試薬の必要量</h2>
-      <div className="form-grid">
-        <label>試薬の化学式<input className="large-input formula" value={reagent} onChange={(event) => setReagent(event.target.value)} /></label>
-        <label>基質量（mmol）<input className="large-input" type="number" min="0" step="any" value={substrateMmol} onChange={(event) => setSubstrateMmol(event.target.value)} /></label>
-        <label>試薬当量（eq）<input className="large-input" type="number" min="0" step="any" value={equivalents} onChange={(event) => setEquivalents(event.target.value)} /></label>
-        <label>純度（%）<input className="large-input" type="number" min="0.001" max="100" step="any" value={purity} onChange={(event) => setPurity(event.target.value)} /></label>
-        <label>密度（g/mL・任意）<input className="large-input" type="number" min="0" step="any" placeholder="液体試薬の場合" value={density} onChange={(event) => setDensity(event.target.value)} /></label>
-      </div>
-      {result.error && <p className="error">{result.error}</p>}
-      {valid && massMg !== null && mmol !== null ? <div className="answer"><small>必要試薬量（純度補正済み）</small><strong>{fmt(massMg, 5)} <span>mg</span></strong><p>試薬量 {fmt(mmol, 5)} mmol · 分子量 {fmt(result.value.molarMass, 5)} g/mol</p>{volumeMl !== null && <p>密度換算体積：約 {fmt(volumeMl, 5)} mL</p>}</div> : <p className="muted">正の基質量・当量と、0より大きく100以下の純度を入力してください。</p>}
-      <p className="note">この計算は指定された当量に基づく仕込み量の算出です。反応式の係数合わせ、限界反応物、反応完結性、液体の純度の定義は別途確認してください。密度換算は純試薬の質量と体積が加成的であるとみなす概算です。</p>
+      <label>REACTION EQUATION</label><h2>反応式の入力</h2>
+      <input className="large-input formula" value={equation} onChange={(event) => changeEquation(event.target.value)} placeholder="例: H2 + O2 -> H2O" spellCheck={false} />
+      {reactionCalculation.error && <p className="error">{reactionCalculation.error}</p>}
+      {equation.trim() === "" && <p className="muted">反応物と生成物を入力すると、係数を自動で合わせます。例は入力欄のプレースホルダーを参照してください。</p>}
+      {reaction && <>
+        <div className="balanced-equation">
+          <small>係数合わせ済み反応式</small>
+          <strong>{reaction.equation}</strong>
+        </div>
+        <h3>反応物の初期物質量</h3>
+        <p className="muted">各反応物の物質量を mmol で入力してください。係数比から限界試薬を判定します。</p>
+        <div className="stoich-inputs">
+          {reaction.reactants.map((term, index) => <label className="stoich-input" key={term.formula + "-" + index}>
+            <span><b>{term.coefficient}</b> × {term.formula}</span>
+            <div className="input-with-unit"><input type="number" min="0" step="any" value={reactantAmounts[index] ?? ""} onChange={(event) => setReactantAmounts((current) => {
+              const next = current.slice();
+              next[index] = event.target.value;
+              return next;
+            })} placeholder="物質量" /><span>mmol</span></div>
+          </label>)}
+        </div>
+        <div className="form-grid">
+          <label>理論収量を求める生成物
+            <select className="large-input" value={productIndex} onChange={(event) => setProductIndex(event.target.value)}>
+              <option value="">生成物を選択</option>
+              {reaction.products.map((term, index) => <option value={String(index)} key={term.formula + "-" + index}>{term.coefficient} × {term.formula}</option>)}
+            </select>
+          </label>
+          <label>実際に得られた生成物の質量（g・任意）
+            <input className="large-input" type="number" min="0" step="any" value={actualProductMass} onChange={(event) => setActualProductMass(event.target.value)} placeholder="実測値を入力" />
+          </label>
+        </div>
+        {yieldResult && reaction && <>
+          <div className="yield-results">
+            <div className="answer"><small>LIMITING REAGENT / 限界試薬</small><strong>{reaction.reactants[yieldResult.limitingReactantIndex].formula}</strong><p>反応進行量 {fmt(yieldResult.reactionExtentMmol, 6)} mmol</p></div>
+            <div className="answer"><small>THEORETICAL PRODUCT / 理論生成量</small><strong>{fmt(yieldResult.productMmol, 6)} <span>mmol</span></strong><p>{fmt(yieldResult.theoreticalMassMg, 6)} mg（{fmt(yieldResult.theoreticalMassMg / 1000, 6)} g）</p></div>
+          </div>
+          {yieldResult.actualYieldPercent !== null && <div className="answer">
+            <small>ACTUAL YIELD / 実収率</small>
+            <strong>{fmt(yieldResult.actualYieldPercent, 4)} <span>%</span></strong>
+            <p>実測質量 {fmt(Number(actualProductMass), 6)} g / 理論質量 {fmt(yieldResult.theoreticalMassMg / 1000, 6)} g</p>
+            {yieldResult.actualYieldPercent > 100 && <p className="warning-text">実収率が100%を超えています。溶媒・水分・不純物の残留や入力値を確認してください。</p>}
+          </div>}
+        </>}
+        {!yieldResult && <p className="muted">すべての反応物の物質量と生成物を指定すると、限界試薬と理論収量を計算します。</p>}
+      </>}
+      <p className="note">現段階では中性の化学式を対象とし、電荷を含むイオン反応式・電子収支が必要な半反応式には未対応です。化学式の前に係数を付けずに入力してください。実収率は単離物の純度を補正しない単純な質量比です。</p>
     </div>
   </>;
 }
