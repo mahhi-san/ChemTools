@@ -7,15 +7,11 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
-    "predev": "node scripts/copy-jsme-assets.mjs",
-    "prebuild": "node scripts/copy-jsme-assets.mjs"
+    "test": "vitest run"
   },
   "dependencies": {
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "jsme-editor": "2024.4.29",
-    "openchemlib": "9.25.1"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
