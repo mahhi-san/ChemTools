@@ -14,3 +14,5 @@
 
 .balanced-equation{margin-top:16px;padding:16px 18px;border:1px solid #dcebe0;border-radius:8px;background:#edf5ef}.balanced-equation small{display:block;margin-bottom:8px;color:#799488;font:8px "DM Mono",monospace;letter-spacing:.8px}.balanced-equation strong{display:block;color:#21725e;font:16px "DM Mono",monospace;line-height:1.8;overflow-wrap:anywhere}.stoich-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}.stoich-input{display:block;min-width:0}.stoich-input>span{display:block;margin-bottom:7px;color:#62786c;font-size:10px}.stoich-input>span b{color:#3e806c;font-family:"DM Mono",monospace}.yield-results{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.warning-text{margin-top:7px!important;color:#a65d48!important}.form-grid select{display:block;margin-top:7px}
 @media(max-width:620px){.stoich-inputs,.yield-results{grid-template-columns:1fr}.balanced-equation strong{font-size:13px}}
+
+.unit-swap{margin-top:12px;padding:4px 0}.unit-swap:hover{text-decoration:underline}

@@ -1,12 +1,14 @@
 import { useMemo, useState } from "react";
 import { calculateMolarMass } from "./chemistry/formula";
 import { balanceReaction, calculateReactionYield } from "./chemistry/reaction";
+import { CONVERSION_CATEGORIES, CONVERSION_UNITS, convertUnits, type UnitCategory } from "./chemistry/units";
 
-type Page = "home" | "molar" | "solution" | "reaction" | "physical" | "database" | "notebook";
+type Page = "home" | "molar" | "units" | "solution" | "reaction" | "physical" | "database" | "notebook";
 
 const nav: Array<{ id: Page; label: string; section: string; icon: string }> = [
   { id: "home", label: "ダッシュボード", section: "WORKSPACE", icon: "⌂" },
   { id: "molar", label: "分子量・物質量", section: "CALCULATORS", icon: "∑" },
+  { id: "units", label: "単位換算", section: "CALCULATORS", icon: "⇄" },
   { id: "solution", label: "試薬・溶液調製", section: "CALCULATORS", icon: "⚗" },
   { id: "reaction", label: "反応仕込み", section: "CALCULATORS", icon: "⇌" },
   { id: "physical", label: "物理化学", section: "CALCULATORS", icon: "◇" },
@@ -65,6 +67,7 @@ export default function App() {
       <div className="content">
         {page === "home" && <Dashboard open={setPage} />}
         {page === "molar" && <MolarPage />}
+        {page === "units" && <UnitsPage />}
         {page === "solution" && <SolutionPage />}
         {page === "reaction" && <ReactionPage />}
         {page === "physical" && <PlannedPage title="物理化学" items={["酸塩基平衡・pH","化学平衡・溶解平衡","熱力学","反応速度論・気体"]} />}
@@ -83,7 +86,7 @@ function Dashboard({ open }: { open: (page: Page) => void }) {
       <div className="molecule-art"><span>O</span><b>C</b><span>N</span><i>H</i></div>
     </section>
     <div className="stats">
-      <Stat label="利用可能な計算ツール" value="03" note="初期モジュール" />
+      <Stat label="利用可能な計算ツール" value="04" note="実装済みモジュール" />
       <Stat label="元素データ" value="118" note="全元素を収録" />
       <Stat label="実行環境" value="LOCAL" note="ブラウザ内で計算" />
     </div>
@@ -91,6 +94,7 @@ function Dashboard({ open }: { open: (page: Page) => void }) {
       <div className="section-title"><div><label>QUICK ACCESS</label><h2>計算ツール</h2></div></div>
       <div className="tool-grid">
         <ToolCard icon="M" title="分子量・物質量" detail="化学式からモル質量と組成を計算" onClick={() => open("molar")} />
+        <ToolCard icon="⇄" title="単位換算" detail="質量・物質量・体積・圧力・温度など" onClick={() => open("units")} />
         <ToolCard icon="C" title="試薬・溶液調製" detail="モル濃度、純度補正、必要秤量" onClick={() => open("solution")} />
         <ToolCard icon="⇌" title="反応仕込み" detail="反応式、限界試薬、理論収量・実収率" onClick={() => open("reaction")} />
         <ToolCard icon="◇" title="物理化学" detail="平衡、熱力学、反応速度論" onClick={() => open("physical")} muted />
@@ -162,6 +166,66 @@ function MolarPage() {
         <h3>対応する表記</h3><p>元素記号、原子数、丸括弧・角括弧、水和物の中点記号に対応します。</p>
         <div className="note">電荷、同位体指定、塩・溶媒和物の特殊表記は現在未対応です。</div>
       </aside>
+    </div>
+  </>;
+}
+
+function UnitsPage() {
+  const [category, setCategory] = useState<UnitCategory>("mass");
+  const [value, setValue] = useState("");
+  const [fromSymbol, setFromSymbol] = useState("g");
+  const [toSymbol, setToSymbol] = useState("mg");
+  const units = CONVERSION_UNITS[category];
+  const fromUnit = units.find((unit) => unit.symbol === fromSymbol) ?? units[0];
+  const toUnit = units.find((unit) => unit.symbol === toSymbol) ?? units[1] ?? units[0];
+  const convertedValue = useMemo(() => {
+    if (value.trim() === "" || !Number.isFinite(Number(value))) return null;
+    try {
+      return convertUnits(Number(value), fromUnit.symbol, toUnit.symbol);
+    } catch {
+      return null;
+    }
+  }, [value, fromUnit.symbol, toUnit.symbol]);
+
+  function selectCategory(nextCategory: UnitCategory) {
+    const nextUnits = CONVERSION_UNITS[nextCategory];
+    setCategory(nextCategory);
+    setFromSymbol(nextUnits[0].symbol);
+    setToSymbol(nextUnits[1]?.symbol ?? nextUnits[0].symbol);
+  }
+
+  return <>
+    <PageHeader eyebrow="CALCULATORS / UNIT CONVERSION" title="単位換算" description="化学実験で使う質量、物質量、体積、圧力、温度などの単位を換算します。" />
+    <div className="panel calculator">
+      <label>UNIT CONVERTER</label><h2>単位の変換</h2>
+      <div className="form-grid">
+        <label>物理量
+          <select className="large-input" value={category} onChange={(event) => selectCategory(event.target.value as UnitCategory)}>
+            {CONVERSION_CATEGORIES.map((item) => <option value={item.value} key={item.value}>{item.label}</option>)}
+          </select>
+        </label>
+        <label>変換元の単位
+          <select className="large-input" value={fromUnit.symbol} onChange={(event) => setFromSymbol(event.target.value)}>
+            {units.map((unit) => <option value={unit.symbol} key={unit.symbol}>{unit.symbol} — {unit.name}</option>)}
+          </select>
+        </label>
+        <label>数値
+          <input className="large-input" type="number" step="any" value={value} onChange={(event) => setValue(event.target.value)} placeholder="数値を入力" />
+        </label>
+        <label>変換先の単位
+          <select className="large-input" value={toUnit.symbol} onChange={(event) => setToSymbol(event.target.value)}>
+            {units.map((unit) => <option value={unit.symbol} key={unit.symbol}>{unit.symbol} — {unit.name}</option>)}
+          </select>
+        </label>
+      </div>
+      <button className="text-button unit-swap" onClick={() => {
+        setFromSymbol(toUnit.symbol);
+        setToSymbol(fromUnit.symbol);
+      }}>⇄ 変換元と変換先を入れ替える</button>
+      {value.trim() === "" ? <p className="muted">数値を入力すると換算結果を表示します。</p> :
+        convertedValue !== null ? <div className="answer"><small>CONVERSION RESULT</small><strong>{fmt(convertedValue, 10)} <span>{toUnit.symbol}</span></strong><p>{fmt(Number(value), 10)} {fromUnit.symbol} = {fmt(convertedValue, 10)} {toUnit.symbol}</p></div> :
+        <p className="error">数値または物理的に有効な範囲を確認してください。</p>}
+      <p className="note">換算値は表示桁数の範囲で丸めて表示します。温度は摂氏とケルビンのオフセットを考慮します。エネルギーのcalは熱化学カロリー（1 cal = 4.184 J）として扱います。</p>
     </div>
   </>;
 }
