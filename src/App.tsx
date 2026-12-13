@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo, useState } from "react";
 import { calculateMolarMass } from "./chemistry/formula";
 import { balanceReaction, calculateReactionYield } from "./chemistry/reaction";
 import { CONVERSION_CATEGORIES, CONVERSION_UNITS, convertUnits, type UnitCategory } from "./chemistry/units";
+import { calculateDilution, calculateSolutionMix, type ConcentrationUnit, type VolumeUnit } from "./chemistry/solution";
 
 const StructureLookupPage = lazy(() => import("./pages/StructureLookupPage"));
 const MoleculeStructureInput = lazy(() => import("./components/MoleculeStructureInput"));
@@ -339,6 +340,8 @@ function UnitsPage() {
 }
 
 function SolutionPage() {
+  const [mode, setMode] = useState<"prepare" | "dilute" | "mix">("prepare");
+
   const [formula, setFormula] = useState("");
   const [concentration, setConcentration] = useState("");
   const [volume, setVolume] = useState("");
@@ -352,24 +355,163 @@ function SolutionPage() {
     Number.isFinite(p) && p > 0 && p <= 100;
   const required = valid && result.value ? (c * v / 1000 * result.value.molarMass) / (p / 100) : null;
 
+  const [concentrationUnit, setConcentrationUnit] = useState<ConcentrationUnit>("mol/L");
+  const [volumeUnit, setVolumeUnit] = useState<VolumeUnit>("mL");
+
+  const [stockConcentration, setStockConcentration] = useState("1");
+  const [targetConcentration, setTargetConcentration] = useState("0.1");
+  const [finalVolume, setFinalVolume] = useState("100");
+
+  const [firstConcentration, setFirstConcentration] = useState("0.1");
+  const [firstVolume, setFirstVolume] = useState("100");
+  const [secondConcentration, setSecondConcentration] = useState("0.2");
+  const [secondVolume, setSecondVolume] = useState("50");
+
+  let dilutionResult = null;
+  let dilutionError = "";
+  if (stockConcentration.trim() && targetConcentration.trim() && finalVolume.trim()) {
+    try {
+      dilutionResult = calculateDilution({
+        stockConcentration: Number(stockConcentration),
+        targetConcentration: Number(targetConcentration),
+        finalVolume: Number(finalVolume),
+        concentrationUnit,
+        volumeUnit
+      });
+    } catch (error) {
+      dilutionError = error instanceof Error ? error.message : "希釈計算に失敗しました。";
+    }
+  }
+
+  let mixResult = null;
+  let mixError = "";
+  if (firstConcentration.trim() && firstVolume.trim() && secondConcentration.trim() && secondVolume.trim()) {
+    try {
+      mixResult = calculateSolutionMix({
+        firstConcentration: Number(firstConcentration),
+        firstVolume: Number(firstVolume),
+        secondConcentration: Number(secondConcentration),
+        secondVolume: Number(secondVolume),
+        concentrationUnit,
+        volumeUnit
+      });
+    } catch (error) {
+      mixError = error instanceof Error ? error.message : "混合計算に失敗しました。";
+    }
+  }
+
   return <>
-    <PageHeader eyebrow="CALCULATORS / SOLUTION PREPARATION" title="試薬・溶液調製" description="目標モル濃度、調製体積、試薬純度から必要秤量を計算します。" />
+    <PageHeader eyebrow="CALCULATORS / SOLUTION PREPARATION" title="試薬・溶液調製" description="試薬の秤量、溶液の希釈、異なる濃度の溶液の混合を計算します。" />
     <div className="panel calculator">
-      <label>SOLUTION PREPARATION</label><h2>溶液調製の必要秤量</h2>
-      <div className="form-grid">
-        <label>試薬の化学式<input className="large-input formula" value={formula} onChange={(event) => setFormula(event.target.value)} placeholder="例: NaCl" /></label>
-        <label>目標濃度（mol/L）<input className="large-input" type="number" min="0" step="any" value={concentration} onChange={(event) => setConcentration(event.target.value)} placeholder="例: 0.1" /></label>
-        <label>最終体積（mL）<input className="large-input" type="number" min="0" step="any" value={volume} onChange={(event) => setVolume(event.target.value)} placeholder="例: 100" /></label>
-        <label>試薬純度（%）<input className="large-input" type="number" min="0.001" max="100" step="any" value={purity} onChange={(event) => setPurity(event.target.value)} placeholder="例: 99.5" /></label>
+      <label>SOLUTION PREPARATION</label>
+      <div className="mode-switch solution-modes" role="group" aria-label="溶液計算の種類">
+        <button type="button" className={mode === "prepare" ? "active" : ""} aria-pressed={mode === "prepare"} onClick={() => setMode("prepare")}>秤量調製</button>
+        <button type="button" className={mode === "dilute" ? "active" : ""} aria-pressed={mode === "dilute"} onClick={() => setMode("dilute")}>希釈計算</button>
+        <button type="button" className={mode === "mix" ? "active" : ""} aria-pressed={mode === "mix"} onClick={() => setMode("mix")}>溶液混合</button>
       </div>
-      {result.error && formula.trim() !== "" && <p className="error">{result.error}</p>}
-      {valid && required !== null ? <div className="answer"><small>必要秤量</small><strong>{fmt(required, 5)} <span>g</span></strong><p>分子量 {fmt(result.value!.molarMass, 5)} g/mol · 純度補正済み</p></div> : <p className="muted">化学式、濃度、最終体積、純度を入力すると必要秤量を計算します。</p>}
-      <p className="formula-note">計算式：秤量質量 = C × V × M / 純度（質量分率）</p>
-      <p className="note">溶解や混合による体積変化、試薬の吸湿・分解、溶媒中の含量などは別途考慮してください。最終体積はメスフラスコ等で合わせる前提です。</p>
+
+      {mode === "prepare" && <>
+        <h2>溶液調製の必要秤量</h2>
+        <div className="form-grid">
+          <label>試薬の化学式<input className="large-input formula" value={formula} onChange={(event) => setFormula(event.target.value)} placeholder="例: NaCl" /></label>
+          <label>目標濃度（mol/L）<input className="large-input" type="number" min="0" step="any" value={concentration} onChange={(event) => setConcentration(event.target.value)} placeholder="例: 0.1" /></label>
+          <label>最終体積（mL）<input className="large-input" type="number" min="0" step="any" value={volume} onChange={(event) => setVolume(event.target.value)} placeholder="例: 100" /></label>
+          <label>試薬純度（%）<input className="large-input" type="number" min="0.001" max="100" step="any" value={purity} onChange={(event) => setPurity(event.target.value)} placeholder="例: 99.5" /></label>
+        </div>
+        {result.error && formula.trim() !== "" && <p className="error">{result.error}</p>}
+        {valid && required !== null ? <div className="answer"><small>必要秤量</small><strong>{fmt(required, 5)} <span>g</span></strong><p>分子量 {fmt(result.value!.molarMass, 5)} g/mol · 純度補正済み</p></div> : <p className="muted">化学式、濃度、最終体積、純度を入力すると必要秤量を計算します。</p>}
+        <p className="formula-note">計算式：秤量質量 = C × V × M / 純度（質量分率）</p>
+        <p className="note">溶解や混合による体積変化、試薬の吸湿・分解、溶媒中の含量などは別途考慮してください。最終体積はメスフラスコ等で合わせる前提です。</p>
+      </>}
+
+      {mode === "dilute" && <>
+        <h2>原液からの希釈</h2>
+        <p className="muted">C₁V₁ = C₂V₂ を使い、指定濃度・最終体積にするための原液量と溶媒量の目安を計算します。</p>
+        <div className="form-grid solution-unit-row">
+          <label>濃度単位
+            <select className="large-input" value={concentrationUnit} onChange={(event) => setConcentrationUnit(event.target.value as ConcentrationUnit)}>
+              <option value="mol/L">mol/L</option>
+              <option value="mmol/L">mmol/L</option>
+              <option value="μmol/L">μmol/L</option>
+            </select>
+          </label>
+          <label>体積単位
+            <select className="large-input" value={volumeUnit} onChange={(event) => setVolumeUnit(event.target.value as VolumeUnit)}>
+              <option value="L">L</option>
+              <option value="mL">mL</option>
+              <option value="μL">μL</option>
+            </select>
+          </label>
+          <label>原液濃度（C₁）
+            <input className="large-input" type="number" min="0" step="any" value={stockConcentration} onChange={(event) => setStockConcentration(event.target.value)} placeholder="例: 1" />
+          </label>
+          <label>目標濃度（C₂）
+            <input className="large-input" type="number" min="0" step="any" value={targetConcentration} onChange={(event) => setTargetConcentration(event.target.value)} placeholder="例: 0.1" />
+          </label>
+          <label>調製後の最終体積（V₂）
+            <input className="large-input" type="number" min="0" step="any" value={finalVolume} onChange={(event) => setFinalVolume(event.target.value)} placeholder="例: 100" />
+          </label>
+        </div>
+        {dilutionError && <p className="error">{dilutionError}</p>}
+        {dilutionResult && <>
+          <div className="solution-results">
+            <div className="answer"><small>必要な原液量（V₁）</small><strong>{fmt(dilutionResult.requiredStockVolume, 6)} <span>{volumeUnit}</span></strong></div>
+            <div className="answer"><small>加える溶媒量の目安</small><strong>{fmt(dilutionResult.diluentVolume, 6)} <span>{volumeUnit}</span></strong></div>
+          </div>
+          <div className="answer-inline solution-secondary-results">
+            <div><small>調製後の物質量</small><b>{dilutionResult.amountOfSoluteMol.toExponential(5)} mol</b></div>
+            <div><small>最終体積</small><b>{fmt(dilutionResult.finalVolume, 6)} {volumeUnit}</b></div>
+          </div>
+        </>}
+        <p className="formula-note">計算式：V₁ = C₂ × V₂ / C₁</p>
+        <p className="note">溶媒量は「最終体積 − 原液量」の差分です。実際には原液と溶媒を混合後、メスフラスコ等で指定した最終体積まで合わせてください。体積収縮・膨張や温度による体積変化は計算に含みません。</p>
+      </>}
+
+      {mode === "mix" && <>
+        <h2>2種類の溶液を混合</h2>
+        <p className="muted">同じ溶質を含む2つの溶液を混合したときの濃度を計算します。</p>
+        <div className="form-grid solution-unit-row">
+          <label>濃度単位
+            <select className="large-input" value={concentrationUnit} onChange={(event) => setConcentrationUnit(event.target.value as ConcentrationUnit)}>
+              <option value="mol/L">mol/L</option>
+              <option value="mmol/L">mmol/L</option>
+              <option value="μmol/L">μmol/L</option>
+            </select>
+          </label>
+          <label>体積単位
+            <select className="large-input" value={volumeUnit} onChange={(event) => setVolumeUnit(event.target.value as VolumeUnit)}>
+              <option value="L">L</option>
+              <option value="mL">mL</option>
+              <option value="μL">μL</option>
+            </select>
+          </label>
+          <label>1液目の濃度
+            <input className="large-input" type="number" min="0" step="any" value={firstConcentration} onChange={(event) => setFirstConcentration(event.target.value)} placeholder="例: 0.1" />
+          </label>
+          <label>1液目の体積
+            <input className="large-input" type="number" min="0" step="any" value={firstVolume} onChange={(event) => setFirstVolume(event.target.value)} placeholder="例: 100" />
+          </label>
+          <label>2液目の濃度
+            <input className="large-input" type="number" min="0" step="any" value={secondConcentration} onChange={(event) => setSecondConcentration(event.target.value)} placeholder="例: 0.2" />
+          </label>
+          <label>2液目の体積
+            <input className="large-input" type="number" min="0" step="any" value={secondVolume} onChange={(event) => setSecondVolume(event.target.value)} placeholder="例: 50" />
+          </label>
+        </div>
+        {mixError && <p className="error">{mixError}</p>}
+        {mixResult && <>
+          <div className="answer"><small>混合後の濃度</small><strong>{fmt(mixResult.finalConcentration, 8)} <span>{concentrationUnit}</span></strong></div>
+          <div className="answer-inline solution-secondary-results">
+            <div><small>混合後の合計体積</small><b>{fmt(mixResult.totalVolume, 6)} {volumeUnit}</b></div>
+            <div><small>溶質の合計物質量</small><b>{mixResult.totalAmountOfSoluteMol.toExponential(5)} mol</b></div>
+          </div>
+        </>}
+        <p className="formula-note">計算式：Cmix = (C₁V₁ + C₂V₂) / (V₁ + V₂)</p>
+        <p className="note">同一の溶質を含み、混合中に反応・沈殿・揮発・吸着などによる物質量の変化がなく、体積が加算できることを仮定しています。溶媒や溶質が異なる場合には適用できません。</p>
+      </>}
     </div>
   </>;
 }
-
 interface ReactionStructureTerm {
   id: string;
   formula: string;
