@@ -20,7 +20,7 @@ export default function ChemStructureEditor({ onReady }: Props) {
   return (
     <div className="structure-editor-shell">
       <Editor
-        staticResourcesUrl={\`\${import.meta.env.BASE_URL}ketcher-assets\`}
+        staticResourcesUrl={`${import.meta.env.BASE_URL}ketcher-assets`}
         structServiceProvider={provider}
         disableMacromoleculesEditor
         onInit={onReady}

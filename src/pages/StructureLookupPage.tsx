@@ -139,15 +139,15 @@ export default function StructureLookupPage() {
         <section className="panel">
           <div className="structure-result">
             <img
-              src={\`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/\${compound.CID}/PNG?record_type=2d\`}
-              alt={\`PubChem CID \${compound.CID} の2D構造図\`}
+              src={`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${compound.CID}/PNG?record_type=2d`}
+              alt={`PubChem CID ${compound.CID} の2D構造図`}
               loading="lazy"
             />
             <div>
               <label>PUBCHEM COMPOUND</label>
-              <h2>{compound.IUPACName ?? compound.MolecularFormula ?? \`CID \${compound.CID}\`}</h2>
+              <h2>{compound.IUPACName ?? compound.MolecularFormula ?? `CID ${compound.CID}`}</h2>
               <p className="editor-status">PubChem CID: {compound.CID}</p>
-              <a href={\`https://pubchem.ncbi.nlm.nih.gov/compound/\${compound.CID}\`} target="_blank" rel="noreferrer">PubChemの化合物ページを開く ↗</a>
+              <a href={`https://pubchem.ncbi.nlm.nih.gov/compound/${compound.CID}`} target="_blank" rel="noreferrer">PubChemの化合物ページを開く ↗</a>
               <div className="synonym-list">
                 {compound.Synonyms.slice(0, 8).map((synonym) => <span key={synonym}>{synonym}</span>)}
               </div>
@@ -164,8 +164,8 @@ export default function StructureLookupPage() {
           <div className="property-cell"><small>Canonical SMILES</small><b>{compound.CanonicalSMILES ?? "—"}</b></div>
           <div className="property-cell"><small>Isomeric SMILES</small><b>{compound.IsomericSMILES ?? "—"}</b></div>
           <div className="structure-examples">
-            <a className="secondary-button" href={\`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/\${compound.CID}/SDF?record_type=2d\`} target="_blank" rel="noreferrer">SDFを取得 ↗</a>
-            <a className="secondary-button" href={\`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/\${compound.CID}/PNG?record_type=2d\`} target="_blank" rel="noreferrer">構造画像を開く ↗</a>
+            <a className="secondary-button" href={`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${compound.CID}/SDF?record_type=2d`} target="_blank" rel="noreferrer">SDFを取得 ↗</a>
+            <a className="secondary-button" href={`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${compound.CID}/PNG?record_type=2d`} target="_blank" rel="noreferrer">構造画像を開く ↗</a>
           </div>
           <p className="note">データ出典：PubChem PUG REST。表示される物性値はPubChemに収録された計算値・登録値です。異性体、互変異性体、塩、立体化学の違いによって一致するCIDや値が異なる場合があります。反応条件・安全性・純度・入手性を示すものではありません。</p>
         </section>

@@ -59,7 +59,7 @@ const PROPERTY_FIELDS = [
 ].join(",");
 
 export function buildPubChemPropertyUrl(smiles: string): string {
-  return \`\${BASE_URL}/smiles/\${encodeURIComponent(smiles)}/property/\${PROPERTY_FIELDS}/JSON\`;
+  return `${BASE_URL}/smiles/${encodeURIComponent(smiles)}/property/${PROPERTY_FIELDS}/JSON`;
 }
 
 async function readJson<T>(url: string, signal?: AbortSignal): Promise<T> {
@@ -85,7 +85,7 @@ async function readJson<T>(url: string, signal?: AbortSignal): Promise<T> {
     if (response.status === 503 || response.status === 429) {
       throw new Error("PubChemが混雑しているか、検索頻度が高すぎます。少し時間をおいて再検索してください。");
     }
-    throw new Error(message ?? \`PubChem APIエラー（HTTP \${response.status}）\`);
+    throw new Error(message ?? `PubChem APIエラー（HTTP ${response.status}）`);
   }
   return data as T;
 }
@@ -105,7 +105,7 @@ export async function searchPubChemBySmiles(smiles: string, signal?: AbortSignal
   let synonyms: string[] = [];
   try {
     const synonymData = await readJson<SynonymResponse>(
-      \`\${BASE_URL}/cid/\${property.CID}/synonyms/JSON\`,
+      `${BASE_URL}/cid/${property.CID}/synonyms/JSON`,
       signal
     );
     synonyms = (synonymData.InformationList?.Information ?? [])
