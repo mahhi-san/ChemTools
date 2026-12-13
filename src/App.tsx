@@ -4,6 +4,8 @@ import { balanceReaction, calculateReactionYield } from "./chemistry/reaction";
 import { CONVERSION_CATEGORIES, CONVERSION_UNITS, convertUnits, type UnitCategory } from "./chemistry/units";
 
 const StructureLookupPage = lazy(() => import("./pages/StructureLookupPage"));
+const MoleculeStructureInput = lazy(() => import("./components/MoleculeStructureInput"));
+const CompoundDatabasePage = lazy(() => import("./pages/CompoundDatabasePage"));
 
 type Page = "home" | "molar" | "units" | "solution" | "reaction" | "structure" | "physical" | "database" | "notebook";
 
@@ -75,7 +77,7 @@ export default function App() {
         {page === "reaction" && <ReactionPage />}
         {page === "structure" && <Suspense fallback={<div className="panel">構造式エディタを読み込んでいます...</div>}><StructureLookupPage /></Suspense>}
         {page === "physical" && <PlannedPage title="物理化学" items={["酸塩基平衡・pH","化学平衡・溶解平衡","熱力学","反応速度論・気体"]} />}
-        {page === "database" && <PlannedPage title="物質データベース" items={["元素・化合物情報","試薬の純度・密度・形態","価格・在庫管理","物性値の出典・文献"]} />}
+        {page === "database" && <Suspense fallback={<div className="panel">ローカル化合物データベースを読み込んでいます...</div>}><CompoundDatabasePage /></Suspense>}
         {page === "notebook" && <PlannedPage title="実験ノート" items={["反応仕込み記録","実験条件・観察事項","実収量・収率","履歴とデータ出力"]} />}
         <footer className="footer"><span>ChemTools · Research Chemistry Workspace</span><span>計算結果は入力値と前提条件に依存します。実験前に一次資料と照合してください。</span></footer>
       </div>
@@ -140,36 +142,69 @@ function PageHeader({ eyebrow, title, description }: { eyebrow: string; title: s
 function MolarPage() {
   const [formula, setFormula] = useState("");
   const [mass, setMass] = useState("");
+  const [inputMode, setInputMode] = useState<"formula" | "structure">("formula");
+  const [structureSmiles, setStructureSmiles] = useState("");
+  const [structureWeight, setStructureWeight] = useState<number | null>(null);
   const calculation = useFormula(formula);
   const result = calculation.value;
   const massValue = Number(mass);
   const validMass = mass.trim() !== "" && Number.isFinite(massValue) && massValue >= 0;
   const amount = result && validMass ? massValue / result.molarMass : null;
 
+  function applyStructure(molecule: { formula: string; smiles: string; molecularWeight: number | null }) {
+    setFormula(molecule.formula);
+    setStructureSmiles(molecule.smiles);
+    setStructureWeight(molecule.molecularWeight);
+  }
+
   return <>
-    <PageHeader eyebrow="CALCULATORS / BASIC CHEMISTRY" title="分子量・物質量計算" description="化学式を入力してモル質量、元素組成、質量からの物質量を計算します。" />
+    <PageHeader eyebrow="CALCULATORS / BASIC CHEMISTRY" title="分子量・物質量計算" description="化学式または2D構造式から分子量を求め、質量から物質量・粒子数へ換算します。" />
     <div className="calculator-grid">
       <section className="panel calculator">
-        <label>CHEMICAL FORMULA</label><h2>化学式</h2>
-        <input className="large-input formula" value={formula} onChange={(event) => setFormula(event.target.value)} placeholder="例: CuSO4·5H2O" spellCheck={false} />
+        <label>MOLECULAR FORMULA / STRUCTURE</label><h2>化学式・構造式</h2>
+        <div className="mode-switch">
+          <button className={inputMode === "formula" ? "active" : ""} onClick={() => setInputMode("formula")}>化学式で入力</button>
+          <button className={inputMode === "structure" ? "active" : ""} onClick={() => setInputMode("structure")}>構造式で入力</button>
+        </div>
+        {inputMode === "formula" ? (
+          <input className="large-input formula" value={formula} onChange={(event) => {
+            setFormula(event.target.value);
+            setStructureSmiles("");
+            setStructureWeight(null);
+          }} placeholder="例: CuSO4·5H2O" spellCheck={false} />
+        ) : (
+          <Suspense fallback={<div className="molecule-editor-loading">構造式エディタを読み込んでいます...</div>}>
+            <MoleculeStructureInput onApply={applyStructure} />
+          </Suspense>
+        )}
         {calculation.error && formula.trim() !== "" && <p className="error">{calculation.error}</p>}
-        {!result && formula.trim() === "" && <p className="muted">化学式を入力すると、モル質量と元素組成を表示します。</p>}
+        {!result && formula.trim() === "" && <p className="muted">化学式を入力するか、構造式を描いて「分子式を反映」を押してください。</p>}
         {result && <>
           <div className="answer"><small>MOLAR MASS</small><strong>{fmt(result.molarMass, 5)} <span>g/mol</span></strong><p>総原子数：{result.totalAtoms}</p></div>
+          {structureSmiles && <div className="structure-source">
+            <small>構造式から取得したSMILES</small>
+            <code>{structureSmiles}</code>
+            {structureWeight !== null && <p>Ketcher計算値：{fmt(structureWeight, 5)} g/mol（本欄のモル質量は元素データから再計算）</p>}
+          </div>}
           <h3>元素組成</h3>
           <div className="table">
             <div className="table-row table-head"><span>元素</span><span>原子数</span><span>質量寄与</span><span>質量比</span></div>
             {result.elements.map((element) => <div className="table-row" key={element.symbol}><b>{element.symbol} <small>{element.nameJa}</small></b><span>{element.count}</span><span>{fmt(element.massContribution, 4)}</span><span>{fmt(element.massPercent, 2)}%</span></div>)}
           </div>
-          <div className="subcalc"><label>試料質量から物質量を計算</label><div className="input-with-unit"><input type="number" min="0" step="any" value={mass} onChange={(event) => setMass(event.target.value)} placeholder="例: 2.50" /><span>g</span></div>
+          <div className="subcalc"><label>試料質量から物質量を計算</label><div className="input-with-unit"><input type="number" min="0" step="any" value={mass} onChange={(event) => setMass(event.target.value)} placeholder="試料質量" /><span>g</span></div>
             {validMass && amount !== null ? <div className="answer-inline"><div><small>物質量</small><b>{amount.toExponential(5)} mol</b></div><div><small>粒子数</small><b>{(amount * 6.02214076e23).toExponential(5)} 個</b></div></div> : <p className="muted">試料質量を入力すると物質量と粒子数を計算します。</p>}
           </div>
         </>}
       </section>
       <aside className="panel guide"><label>INPUT EXAMPLES</label><h2>入力例</h2>
-        {["NaCl","Al2(SO4)3","K4[Fe(CN)6]","CuSO4·5H2O","(NH4)2SO4"].map((sample) => <button key={sample} onClick={() => setFormula(sample)}>{sample}<span>↗</span></button>)}
-        <h3>対応する表記</h3><p>元素記号、原子数、丸括弧・角括弧、水和物の中点記号に対応します。</p>
-        <div className="note">電荷、同位体指定、塩・溶媒和物の特殊表記は現在未対応です。</div>
+        {["NaCl","Al2(SO4)3","K4[Fe(CN)6]","CuSO4·5H2O","(NH4)2SO4"].map((sample) => <button key={sample} onClick={() => {
+          setFormula(sample);
+          setInputMode("formula");
+          setStructureSmiles("");
+          setStructureWeight(null);
+        }}>{sample}<span>↗</span></button>)}
+        <h3>対応する表記</h3><p>元素記号、原子数、丸括弧・角括弧、水和物の中点記号に対応します。構造式入力はKetcherの中性分子式を受け取ります。</p>
+        <div className="note">電荷、同位体指定、水和物以外の特殊な付加体表記は確認が必要です。構造式から取り込んだSMILESは構造の記録用で、分子式を元素データから計算し直します。</div>
       </aside>
     </div>
   </>;
@@ -267,11 +302,25 @@ function SolutionPage() {
   </>;
 }
 
+interface ReactionStructureTerm {
+  id: string;
+  formula: string;
+  smiles: string;
+}
+
+function createStructureTerm(prefix: string): ReactionStructureTerm {
+  return { id: prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7), formula: "", smiles: "" };
+}
+
 function ReactionPage() {
+  const [inputMode, setInputMode] = useState<"formula" | "structure">("formula");
   const [equation, setEquation] = useState("");
   const [reactantAmounts, setReactantAmounts] = useState<string[]>([]);
   const [productIndex, setProductIndex] = useState("");
   const [actualProductMass, setActualProductMass] = useState("");
+  const [structureReactants, setStructureReactants] = useState<ReactionStructureTerm[]>(() => [createStructureTerm("reactant")]);
+  const [structureProducts, setStructureProducts] = useState<ReactionStructureTerm[]>(() => [createStructureTerm("product")]);
+
   const reactionCalculation = useMemo(() => {
     if (equation.trim() === "") return { reaction: null, error: "" };
     try {
@@ -307,20 +356,84 @@ function ReactionPage() {
     setActualProductMass("");
   }
 
+  function applyStructure(side: "reactant" | "product", id: string, molecule: { formula: string; smiles: string }) {
+    const update = (current: ReactionStructureTerm[]) => current.map((term) =>
+      term.id === id ? { ...term, formula: molecule.formula, smiles: molecule.smiles } : term
+    );
+    if (side === "reactant") setStructureReactants(update);
+    else setStructureProducts(update);
+  }
+
+  function balanceFromStructures() {
+    if (structureReactants.some((term) => !term.formula) || structureProducts.some((term) => !term.formula)) {
+      return;
+    }
+    const reactantSide = structureReactants.map((term) => term.formula).join(" + ");
+    const productSide = structureProducts.map((term) => term.formula).join(" + ");
+    changeEquation(reactantSide + " -> " + productSide);
+  }
+
   return <>
-    <PageHeader eyebrow="CALCULATORS / REACTION STOICHIOMETRY" title="反応式・仕込み・収率計算" description="反応式の係数を合わせ、限界試薬と生成物の理論収量・実収率を計算します。" />
+    <PageHeader eyebrow="CALCULATORS / REACTION STOICHIOMETRY" title="反応式・仕込み・収率計算" description="化学式または構造式から反応式を作り、係数・限界試薬・理論収量・実収率を計算します。" />
     <div className="panel calculator">
-      <label>REACTION EQUATION</label><h2>反応式の入力</h2>
-      <input className="large-input formula" value={equation} onChange={(event) => changeEquation(event.target.value)} placeholder="例: H2 + O2 -> H2O" spellCheck={false} />
+      <label>REACTION INPUT</label><h2>反応物・生成物の入力</h2>
+      <div className="mode-switch">
+        <button className={inputMode === "formula" ? "active" : ""} onClick={() => setInputMode("formula")}>化学式で入力</button>
+        <button className={inputMode === "structure" ? "active" : ""} onClick={() => setInputMode("structure")}>構造式で入力</button>
+      </div>
+
+      {inputMode === "formula" ? (
+        <>
+          <input className="large-input formula" value={equation} onChange={(event) => changeEquation(event.target.value)} placeholder="例: H2 + O2 -> H2O" spellCheck={false} />
+          {equation.trim() === "" && <p className="muted">反応物と生成物を「+」で区切り、「→」でつないで入力します。</p>}
+        </>
+      ) : (
+        <div className="reaction-structure-grid">
+          <section className="reaction-structure-side">
+            <h3>反応物</h3>
+            {structureReactants.map((term, index) => (
+              <div className="reaction-structure-card" key={term.id}>
+                <div className="reaction-structure-card-heading">
+                  <b>反応物 {index + 1}{term.formula ? " · " + term.formula : ""}</b>
+                  <button className="secondary-button" disabled={structureReactants.length <= 1} onClick={() => setStructureReactants((items) => items.filter((item) => item.id !== term.id))}>削除</button>
+                </div>
+                <Suspense fallback={<div className="molecule-editor-loading">構造式エディタを読み込んでいます...</div>}>
+                  <MoleculeStructureInput title={"反応物 " + (index + 1)} onApply={(molecule) => applyStructure("reactant", term.id, molecule)} />
+                </Suspense>
+              </div>
+            ))}
+            <button className="secondary-button" onClick={() => setStructureReactants((items) => [...items, createStructureTerm("reactant")])}>＋ 反応物を追加</button>
+          </section>
+          <section className="reaction-structure-side">
+            <h3>生成物</h3>
+            {structureProducts.map((term, index) => (
+              <div className="reaction-structure-card" key={term.id}>
+                <div className="reaction-structure-card-heading">
+                  <b>生成物 {index + 1}{term.formula ? " · " + term.formula : ""}</b>
+                  <button className="secondary-button" disabled={structureProducts.length <= 1} onClick={() => setStructureProducts((items) => items.filter((item) => item.id !== term.id))}>削除</button>
+                </div>
+                <Suspense fallback={<div className="molecule-editor-loading">構造式エディタを読み込んでいます...</div>}>
+                  <MoleculeStructureInput title={"生成物 " + (index + 1)} onApply={(molecule) => applyStructure("product", term.id, molecule)} />
+                </Suspense>
+              </div>
+            ))}
+            <button className="secondary-button" onClick={() => setStructureProducts((items) => [...items, createStructureTerm("product")])}>＋ 生成物を追加</button>
+          </section>
+          <div className="structure-balance-action">
+            <button className="primary-button" onClick={balanceFromStructures} disabled={structureReactants.some((term) => !term.formula) || structureProducts.some((term) => !term.formula)}>構造式から反応式を作成・係数合わせ</button>
+            <p className="editor-status">各構造式の「分子式を反映」を押してから実行してください。</p>
+          </div>
+        </div>
+      )}
+
       {reactionCalculation.error && <p className="error">{reactionCalculation.error}</p>}
-      {equation.trim() === "" && <p className="muted">反応物と生成物を入力すると、係数を自動で合わせます。例は入力欄のプレースホルダーを参照してください。</p>}
       {reaction && <>
         <div className="balanced-equation">
           <small>係数合わせ済み反応式</small>
           <strong>{reaction.equation}</strong>
         </div>
         <h3>反応物の初期物質量</h3>
-        <p className="muted">各反応物の物質量を mmol で入力してください。係数比から限界試薬を判定します。</p>
+        <p className="muted">各反応物の物質量をmmolで入力してください。係数比から限界試薬を判定します。</p>
         <div className="stoich-inputs">
           {reaction.reactants.map((term, index) => <label className="stoich-input" key={term.formula + "-" + index}>
             <span><b>{term.coefficient}</b> × {term.formula}</span>
@@ -342,7 +455,7 @@ function ReactionPage() {
             <input className="large-input" type="number" min="0" step="any" value={actualProductMass} onChange={(event) => setActualProductMass(event.target.value)} placeholder="実測値を入力" />
           </label>
         </div>
-        {yieldResult && reaction && <>
+        {yieldResult && <>
           <div className="yield-results">
             <div className="answer"><small>LIMITING REAGENT / 限界試薬</small><strong>{reaction.reactants[yieldResult.limitingReactantIndex].formula}</strong><p>反応進行量 {fmt(yieldResult.reactionExtentMmol, 6)} mmol</p></div>
             <div className="answer"><small>THEORETICAL PRODUCT / 理論生成量</small><strong>{fmt(yieldResult.productMmol, 6)} <span>mmol</span></strong><p>{fmt(yieldResult.theoreticalMassMg, 6)} mg（{fmt(yieldResult.theoreticalMassMg / 1000, 6)} g）</p></div>
@@ -356,7 +469,7 @@ function ReactionPage() {
         </>}
         {!yieldResult && <p className="muted">すべての反応物の物質量と生成物を指定すると、限界試薬と理論収量を計算します。</p>}
       </>}
-      <p className="note">現段階では中性の化学式を対象とし、電荷を含むイオン反応式・電子収支が必要な半反応式には未対応です。化学式の前に係数を付けずに入力してください。実収率は単離物の純度を補正しない単純な質量比です。</p>
+      <p className="note">構造式から取得する分子式は元素組成に変換して係数合わせに使用します。位置異性体など同一分子式の異なる構造は元素収支だけでは区別できません。電荷を含むイオン反応式・半反応式は未対応です。実収率は単離物の純度を補正しない単純な質量比です。</p>
     </div>
   </>;
 }
