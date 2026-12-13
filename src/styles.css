@@ -120,3 +120,99 @@
 .structure-editor-shell .Ketcher-root [role="dialog"] button{
   color:#1d352a!important;
 }
+
+
+/* Higher-contrast ChemTools theme */
+:root{
+  --ink:#172d29;
+  --muted:#4d655a;
+  --line:#cbd8cf;
+  --teal:#176b53;
+  --deep:#102b30;
+}
+body{color:#1b3029;background:#edf2ee}
+.topbar{border-bottom-color:#cbd8cf;color:#596e63}
+.topbar b{color:#1c4637}
+.hero{background:#deebe2;border-color:#b9d0c0}
+.hero label,.page-heading label,.panel>label{color:#426d57}
+.hero h1,.page-heading h1{color:#183c30}
+.hero p,.page-heading p{color:#536d60}
+.stat,.panel{border-color:#ccd9d0;box-shadow:0 2px 9px rgba(23,56,40,.045)}
+.section-title h2,.panel h2,.calculator h2,.guide h2{color:#1f4636}
+.stat small,.stat span,.panel>p,.guide p,.muted,.footer,.editor-status,.formula-note{color:#4f675b}
+.large-input{border-color:#afc5b6;background:#fff;color:#173c2f}
+.large-input:focus,.input-with-unit:focus-within{border-color:#217653;box-shadow:0 0 0 3px rgba(33,118,83,.13)}
+.answer,.balanced-equation{border-color:#accbb7;background:#e3f0e7}
+.answer small,.balanced-equation small{color:#426f57}
+.answer strong,.balanced-equation strong{color:#145b40}
+.answer p{color:#4f6d5d}
+.secondary-button{border-color:#b8cbbd;color:#24583f;background:#fff}
+.secondary-button:hover{background:#e8f2eb;border-color:#83ab91}
+.primary-button{background:#176b53;border-color:#176b53}
+.primary-button:hover{background:#0f593f;border-color:#0f593f}
+.mode-switch{border-color:#cbd9d0;background:#edf4ef}
+.mode-switch button{color:#536f60}
+.mode-switch button.active{color:#145f42;border:1px solid #b5cdbd}
+.structure-editor-shell{border-color:#b9cdbf;box-shadow:0 3px 12px rgba(20,55,38,.09)}
+
+/* Ketcher 3.x publishes these data-testid hooks for toolbar regions. */
+.structure-editor-shell .Ketcher-root{
+  background:#fff!important;
+  color:#172f25!important;
+}
+.structure-editor-shell .Ketcher-root [data-testid="top-toolbar"]{
+  background:#dfeee4!important;
+  color:#153d2c!important;
+  border-bottom:1px solid #b7cfbf!important;
+  box-shadow:0 2px 5px rgba(20,55,38,.13)!important;
+}
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar"],
+.structure-editor-shell .Ketcher-root [data-testid="right-toolbar"],
+.structure-editor-shell .Ketcher-root [data-testid="bottom-toolbar"]{
+  background:#eaf3ed!important;
+  color:#153d2c!important;
+}
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar-buttons"]{
+  background:#fff!important;
+  border:1px solid #c6d8cb!important;
+  border-radius:7px!important;
+  box-shadow:0 2px 7px rgba(20,55,38,.12)!important;
+}
+.structure-editor-shell .Ketcher-root [data-testid="top-toolbar"] button,
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar"] button,
+.structure-editor-shell .Ketcher-root [data-testid="right-toolbar"] button,
+.structure-editor-shell .Ketcher-root [data-testid="bottom-toolbar"] button{
+  color:#173f2d!important;
+}
+.structure-editor-shell .Ketcher-root [data-testid="top-toolbar"] button:hover,
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar"] button:hover,
+.structure-editor-shell .Ketcher-root [data-testid="right-toolbar"] button:hover,
+.structure-editor-shell .Ketcher-root [data-testid="bottom-toolbar"] button:hover{
+  background:#cde4d5!important;
+  border-radius:5px!important;
+}
+.structure-editor-shell .Ketcher-root [data-testid="top-toolbar"] button svg,
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar"] button svg,
+.structure-editor-shell .Ketcher-root [data-testid="right-toolbar"] button svg,
+.structure-editor-shell .Ketcher-root [data-testid="bottom-toolbar"] button svg{
+  color:currentColor!important;
+}
+.structure-editor-shell .Ketcher-root input,
+.structure-editor-shell .Ketcher-root select,
+.structure-editor-shell .Ketcher-root textarea{
+  color:#1c3528!important;
+  background:#fff!important;
+  border-color:#9fbba9!important;
+}
+.structure-editor-shell .Ketcher-root input:focus,
+.structure-editor-shell .Ketcher-root select:focus,
+.structure-editor-shell .Ketcher-root textarea:focus{
+  border-color:#176b53!important;
+  box-shadow:0 0 0 2px rgba(23,107,83,.16)!important;
+}
+.structure-editor-shell .Ketcher-root canvas{background:#fff!important}
+.structure-editor-shell .Ketcher-root [role="dialog"]{
+  color:#1c3528!important;
+  background:#fff!important;
+}
+.structure-editor-shell .Ketcher-root [role="dialog"] button{color:#1c3528!important}
