@@ -113,7 +113,7 @@ export default function StructureLookupPage() {
       <div className="page-heading">
         <label>LIBRARY / STRUCTURE SEARCH</label>
         <h1>構造式エディタ・物質検索</h1>
-        <p>2D構造式を描き、SMILESへ変換してPubChemの化合物情報を検索します。</p>
+        <p>Reactio Drawで2D構造式を描き、分子データの確認とPubChem検索を行います。</p>
       </div>
 
       <div className="structure-page">
@@ -124,7 +124,7 @@ export default function StructureLookupPage() {
               <h2>構造式を描く</h2>
               <p className="editor-status">
                 原子・結合・環・テンプレート・立体化学などのツールを使って構造を描画してください。
-                エディタ内の構造作図・変換処理はブラウザ内で実行します。
+                構造作図・変換と基本的な化学データの取得はブラウザ内で実行します。
               </p>
             </div>
             <button className="primary-button" onClick={searchStructure} disabled={!editorReady || loading}>
@@ -132,10 +132,11 @@ export default function StructureLookupPage() {
             </button>
           </div>
 
-          <Suspense fallback={<div className="structure-editor-shell"><p className="editor-status">JSMEを読み込んでいます...</p></div>}>
+          <Suspense fallback={<div className="structure-editor-shell"><p className="editor-status">Reactio Drawを読み込んでいます...</p></div>}>
             <ChemStructureEditor onReady={onEditorReady} onError={setError} />
           </Suspense>
 
+          <p className="editor-status">エディタ提供：<a href="https://github.com/Paivel/reactio-draw" target="_blank" rel="noreferrer">Reactio Draw（MPL-2.0）</a></p>
           <div className="structure-examples">
             <span className="editor-status">入力例：</span>
             {examples.map((example) => (
