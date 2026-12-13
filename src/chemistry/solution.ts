@@ -78,14 +78,18 @@ export function calculateDilution(input: DilutionInput): DilutionResult {
     throw new Error("目標濃度が原液濃度を超えています。希釈では濃度を高められません。");
   }
 
-  const requiredStockVolumeL = targetConcentration * finalVolumeL / stockConcentration;
+  const requiredStockVolumeL = (targetConcentration / stockConcentration) * finalVolumeL;
   const diluentVolumeL = Math.max(0, finalVolumeL - requiredStockVolumeL);
+  const amountOfSoluteMol = targetConcentration * finalVolumeL;
+  if (![requiredStockVolumeL, diluentVolumeL, amountOfSoluteMol].every(Number.isFinite)) {
+    throw new Error("入力値が大きすぎるため、計算結果を数値で表せません。");
+  }
 
   return {
     requiredStockVolume: requiredStockVolumeL / volumeFactor,
     diluentVolume: diluentVolumeL / volumeFactor,
     finalVolume: input.finalVolume,
-    amountOfSoluteMol: targetConcentration * finalVolumeL
+    amountOfSoluteMol
   };
 }
 
@@ -112,6 +116,9 @@ export function calculateSolutionMix(input: SolutionMixInput): SolutionMixResult
   const totalVolumeL = firstVolumeL + secondVolumeL;
   const totalAmountOfSoluteMol =
     firstConcentration * firstVolumeL + secondConcentration * secondVolumeL;
+  if (![firstVolumeL, secondVolumeL, totalVolumeL, totalAmountOfSoluteMol].every(Number.isFinite)) {
+    throw new Error("入力値が大きすぎるため、計算結果を数値で表せません。");
+  }
 
   return {
     finalConcentration: (totalAmountOfSoluteMol / totalVolumeL) / concentrationFactor,
