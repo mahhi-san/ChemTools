@@ -173,7 +173,7 @@ function MolarPage() {
   const [structureProperties, setStructureProperties] = useState<Record<string, string | number | boolean> | null>(null);
   const calculation = useFormula(formula);
   const result = calculation.value;
-  const displayMolarMass = structureWeight ?? result?.molarMass ?? null;
+  const displayMolarMass = inputMode === "structure" && structureWeight !== null ? structureWeight : result?.molarMass ?? null;
   const massValue = Number(mass);
   const validMass = mass.trim() !== "" && Number.isFinite(massValue) && massValue >= 0;
   const amount = displayMolarMass !== null && validMass && displayMolarMass > 0
