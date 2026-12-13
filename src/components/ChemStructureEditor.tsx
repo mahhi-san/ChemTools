@@ -87,12 +87,10 @@ function flattenData(
   for (const [key, item] of Object.entries(record)) {
     if (item === null || item === undefined) continue;
     const path = prefix ? `${prefix} · ${key}` : key;
-    if (typeof item === "object") {
-      if (Array.isArray(item) && item.every((entry) => typeof entry !== "object" || entry === null)) {
-        output[`data:${path}`] = item.join(", ").slice(0, 500);
-      } else {
-        flattenData(item, path, output, depth + 1);
-      }
+    if (Array.isArray(item)) {
+      output[`data:${path}`] = JSON.stringify(item).slice(0, 500);
+    } else if (typeof item === "object") {
+      flattenData(item, path, output, depth + 1);
     } else if (typeof item === "string" || typeof item === "number" || typeof item === "boolean") {
       output[`data:${path}`] = typeof item === "string" ? item.slice(0, 500) : item;
     }
@@ -172,7 +170,7 @@ export default function ChemStructureEditor({ onReady, onError }: Props) {
       ]));
       const charge = toFiniteNumber(findField(combined, ["charge", "formalCharge"]));
       const protonatedMass = toFiniteNumber(findField(combined, [
-        "mPlusH", "mhPlus", "protonatedMass", "mOverZ"
+        "mPlusH", "mhPlus", "mh", "protonatedMass", "mOverZ", "mh"
       ]));
 
       if (typeof formula !== "string" || !formula.trim()) {
