@@ -54,3 +54,69 @@
 .structure-editor-closed p{margin:0;color:#64796d;font-size:10px}
 .structure-editor-closed .secondary-button{flex:none}
 @media(max-width:760px){.structure-editor-closed{align-items:stretch;flex-direction:column}.structure-editor-closed .secondary-button{width:100%}}
+
+
+/* Explicit overrides for Ketcher's public DOM hooks (Ketcher 3.x). */
+.structure-editor-shell .Ketcher-root{
+  background:#fff!important;
+  color:#1b3028!important;
+  border:0!important;
+}
+.structure-editor-shell .Ketcher-root [data-testid="top-toolbar"]{
+  background:#e5f0e9!important;
+  color:#173e30!important;
+  border-bottom:1px solid #c5d8cc!important;
+  box-shadow:0 2px 5px rgba(20,55,38,.12)!important;
+}
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar"],
+.structure-editor-shell .Ketcher-root [data-testid="right-toolbar"],
+.structure-editor-shell .Ketcher-root [data-testid="bottom-toolbar"]{
+  background:#edf4ef!important;
+  color:#173e30!important;
+}
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar-buttons"]{
+  background:#fff!important;
+  border:1px solid #d1dfd6!important;
+  border-radius:7px!important;
+  box-shadow:0 2px 7px rgba(20,55,38,.12)!important;
+}
+.structure-editor-shell .Ketcher-root [data-testid="top-toolbar"] button,
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar"] button,
+.structure-editor-shell .Ketcher-root [data-testid="right-toolbar"] button,
+.structure-editor-shell .Ketcher-root [data-testid="bottom-toolbar"] button{
+  color:#173e30!important;
+}
+.structure-editor-shell .Ketcher-root [data-testid="top-toolbar"] button:hover,
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar"] button:hover,
+.structure-editor-shell .Ketcher-root [data-testid="right-toolbar"] button:hover,
+.structure-editor-shell .Ketcher-root [data-testid="bottom-toolbar"] button:hover{
+  background:#d2e7da!important;
+  border-radius:5px!important;
+}
+.structure-editor-shell .Ketcher-root [data-testid="top-toolbar"] button:focus-visible,
+.structure-editor-shell .Ketcher-root [data-testid="left-toolbar"] button:focus-visible,
+.structure-editor-shell .Ketcher-root [data-testid="right-toolbar"] button:focus-visible,
+.structure-editor-shell .Ketcher-root [data-testid="bottom-toolbar"] button:focus-visible{
+  outline:2px solid #16734e!important;
+  outline-offset:1px!important;
+}
+.structure-editor-shell .Ketcher-root input,
+.structure-editor-shell .Ketcher-root select,
+.structure-editor-shell .Ketcher-root textarea{
+  color:#1d352a!important;
+  background:#fff!important;
+  border-color:#a9c2b2!important;
+}
+.structure-editor-shell .Ketcher-root input:focus,
+.structure-editor-shell .Ketcher-root select:focus,
+.structure-editor-shell .Ketcher-root textarea:focus{
+  border-color:#16734e!important;
+  box-shadow:0 0 0 2px rgba(22,115,78,.15)!important;
+}
+.structure-editor-shell .Ketcher-root canvas{background:#fff!important}
+.structure-editor-shell .Ketcher-root [role="dialog"]{
+  color:#1d352a!important;
+}
+.structure-editor-shell .Ketcher-root [role="dialog"] button{
+  color:#1d352a!important;
+}
