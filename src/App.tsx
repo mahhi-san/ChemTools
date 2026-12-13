@@ -221,7 +221,7 @@ function MolarPage() {
           }} placeholder="例: CuSO4·5H2O" spellCheck={false} />
         ) : (
           <Suspense fallback={<div className="molecule-editor-loading">Reactio Drawを読み込んでいます...</div>}>
-            <MoleculeStructureInput onApply={applyStructure} />
+            <MoleculeStructureInput onApply={applyStructure} initialSmiles={structureSmiles || undefined} />
           </Suspense>
         )}
         {calculation.error && formula.trim() !== "" && <p className="error">{calculation.error}</p>}
