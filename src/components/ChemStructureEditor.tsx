@@ -1,0 +1,30 @@
+import { useMemo } from "react";
+import { Editor } from "ketcher-react";
+import { StandaloneStructServiceProvider } from "ketcher-standalone";
+import "ketcher-react/dist/index.css";
+
+export interface KetcherEditorApi {
+  getSmiles(isExtended?: boolean): Promise<string>;
+  calculate(): Promise<Record<string, string>>;
+  setMolecule(structure: string): Promise<void>;
+  getMolfile?(format?: "v2000" | "v3000"): Promise<string>;
+}
+
+interface Props {
+  onReady: (editor: KetcherEditorApi) => void;
+}
+
+export default function ChemStructureEditor({ onReady }: Props) {
+  const provider = useMemo(() => new StandaloneStructServiceProvider(), []);
+
+  return (
+    <div className="structure-editor-shell">
+      <Editor
+        staticResourcesUrl={\`\${import.meta.env.BASE_URL}ketcher-assets\`}
+        structServiceProvider={provider}
+        disableMacromoleculesEditor
+        onInit={onReady}
+      />
+    </div>
+  );
+}

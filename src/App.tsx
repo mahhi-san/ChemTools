@@ -1,9 +1,11 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { calculateMolarMass } from "./chemistry/formula";
 import { balanceReaction, calculateReactionYield } from "./chemistry/reaction";
 import { CONVERSION_CATEGORIES, CONVERSION_UNITS, convertUnits, type UnitCategory } from "./chemistry/units";
 
-type Page = "home" | "molar" | "units" | "solution" | "reaction" | "physical" | "database" | "notebook";
+const StructureLookupPage = lazy(() => import("./pages/StructureLookupPage"));
+
+type Page = "home" | "molar" | "units" | "solution" | "reaction" | "structure" | "physical" | "database" | "notebook";
 
 const nav: Array<{ id: Page; label: string; section: string; icon: string }> = [
   { id: "home", label: "ダッシュボード", section: "WORKSPACE", icon: "⌂" },
@@ -11,6 +13,7 @@ const nav: Array<{ id: Page; label: string; section: string; icon: string }> = [
   { id: "units", label: "単位換算", section: "CALCULATORS", icon: "⇄" },
   { id: "solution", label: "試薬・溶液調製", section: "CALCULATORS", icon: "⚗" },
   { id: "reaction", label: "反応仕込み", section: "CALCULATORS", icon: "⇌" },
+  { id: "structure", label: "構造式・物質検索", section: "LIBRARY", icon: "⌬" },
   { id: "physical", label: "物理化学", section: "CALCULATORS", icon: "◇" },
   { id: "database", label: "物質データベース", section: "LIBRARY", icon: "▦" },
   { id: "notebook", label: "実験ノート", section: "LIBRARY", icon: "▤" }
@@ -70,6 +73,7 @@ export default function App() {
         {page === "units" && <UnitsPage />}
         {page === "solution" && <SolutionPage />}
         {page === "reaction" && <ReactionPage />}
+        {page === "structure" && <Suspense fallback={<div className="panel">構造式エディタを読み込んでいます...</div>}><StructureLookupPage /></Suspense>}
         {page === "physical" && <PlannedPage title="物理化学" items={["酸塩基平衡・pH","化学平衡・溶解平衡","熱力学","反応速度論・気体"]} />}
         {page === "database" && <PlannedPage title="物質データベース" items={["元素・化合物情報","試薬の純度・密度・形態","価格・在庫管理","物性値の出典・文献"]} />}
         {page === "notebook" && <PlannedPage title="実験ノート" items={["反応仕込み記録","実験条件・観察事項","実収量・収率","履歴とデータ出力"]} />}
@@ -97,6 +101,7 @@ function Dashboard({ open }: { open: (page: Page) => void }) {
         <ToolCard icon="⇄" title="単位換算" detail="質量・物質量・体積・圧力・温度など" onClick={() => open("units")} />
         <ToolCard icon="C" title="試薬・溶液調製" detail="モル濃度、純度補正、必要秤量" onClick={() => open("solution")} />
         <ToolCard icon="⇌" title="反応仕込み" detail="反応式、限界試薬、理論収量・実収率" onClick={() => open("reaction")} />
+        <ToolCard icon="⌬" title="構造式・物質検索" detail="2D構造式を描いてPubChemから情報検索" onClick={() => open("structure")} />
         <ToolCard icon="◇" title="物理化学" detail="平衡、熱力学、反応速度論" onClick={() => open("physical")} muted />
       </div>
     </section>
